@@ -1,0 +1,6 @@
+# Python cache / compiled files
+__pycache__/
+*.pyc
+
+# Scratch artifact (0-byte stray file, not a production asset)
+/agy

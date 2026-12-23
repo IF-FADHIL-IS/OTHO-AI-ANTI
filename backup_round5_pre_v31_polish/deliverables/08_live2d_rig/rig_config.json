@@ -1,0 +1,169 @@
+{
+  "model_name": "Ohto_Ai_Live2D_Master",
+  "version": "3.1.0",
+  "revision": "round4_restored_r2_anatomy_with_v3_rotation_and_scale_fix",
+  "canvas": { "width": 832, "height": 1248 },
+  "bag_removed_in_final": true,
+  "character_identity": {
+    "source_reference": "Paket_Lengkap_Referensi_Ohto_Ai/00_ORIGINAL_OHTO_AI_REFERENCE.webp",
+    "supplementary_reference": "Paket_Lengkap_Referensi_Ohto_Ai/06_ADDITIONAL_PRODUCTION_SHEETS/Ohto Ai Live2D Character Sheet.png",
+    "hair_color_base": "#151D48",
+    "hair_color_highlight": "#304898",
+    "hair_clip": { "shape": "hollow_triangle", "color": "#A4C636", "side": "character_right_viewer_left" },
+    "eyes_heterochromia": {
+      "character_right_viewer_left": { "color": "amber_gold", "hex_bright": "#DDAE49", "hex_deep": "#996B1E" },
+      "character_left_viewer_right": { "color": "cerulean_blue", "hex_bright": "#4882C9", "hex_deep": "#2C447F" }
+    },
+    "profile_chirality": {
+      "left_profile_yaw_neg90": { "near_eye": "cerulean_blue", "near_ear": "character_left_ear", "hair_clip_visible": false },
+      "right_profile_yaw_pos90": { "near_eye": "amber_gold", "near_ear": "character_right_ear", "hair_clip_visible": true }
+    },
+    "hoodie": { "color_base": "#FDE21E", "color_shadow": "#D7AF20", "emblem": "sunflower", "drawstring": "black_v_cord_toggle" },
+    "bag": { "status": "removed_in_final_output", "default_visible": false, "archive_assets_preserved": true }
+  },
+  "protected_artwork_policy": {
+    "hair_layers": "preserved_byte_for_byte",
+    "mouth_layers": "preserved_byte_for_byte",
+    "neck_down_body_clothing": "preserved_byte_for_byte",
+    "bag_archive_layers": "preserved_hidden_not_deleted"
+  },
+  "pivots": {
+    "body_root": [417.5, 1185.0],
+    "pelvis": [417.5, 675.0],
+    "torso": [417.5, 580.0],
+    "neck": [417.5, 300.0],
+    "head": [417.5, 272.0],
+    "head_sphere_center": [417.5, 208.0],
+    "eye_left": [385.0, 210.5],
+    "eye_right": [450.0, 210.5],
+    "ear_left": [368.0, 229.0],
+    "ear_right": [467.0, 229.0],
+    "nose": [417.8, 232.0],
+    "mouth": [417.5, 254.0],
+    "ahoge": [422.0, 121.0],
+    "shoulder_left": [310.0, 342.0],
+    "shoulder_right": [525.0, 342.0],
+    "wrist_left": [228.0, 642.0],
+    "wrist_right": [607.0, 642.0],
+    "hip_left": [364.0, 678.0],
+    "hip_right": [470.0, 678.0],
+    "knee_left": [368.0, 870.0],
+    "knee_right": [468.0, 870.0]
+  },
+  "parameters": [
+    { "id": "ParamAngleX", "name": "Head Yaw (Left Profile to Right Profile)", "min": -90, "max": 90, "default": 0, "cubism_standard_range": [-30, 30], "keyforms": [-90, -65, -40, -20, 0, 20, 40, 65, 90] },
+    { "id": "ParamAngleY", "name": "Head Pitch (Down/Up)", "min": -25, "max": 25, "default": 0, "cubism_standard_range": [-30, 30], "keyforms": [-25, -20, 0, 20, 25] },
+    { "id": "ParamAngleZ", "name": "Head Roll (Tilt)", "min": -20, "max": 20, "default": 0, "cubism_standard_range": [-30, 30] },
+    { "id": "ParamBodyAngleX", "name": "Body Yaw", "min": -12, "max": 12, "default": 0, "cubism_standard_range": [-10, 10] },
+    { "id": "ParamBodyAngleY", "name": "Body Pitch / Lean", "min": -10, "max": 10, "default": 0, "cubism_standard_range": [-10, 10] },
+    { "id": "ParamBodyAngleZ", "name": "Body Roll / Sway", "min": -10, "max": 10, "default": 0, "cubism_standard_range": [-10, 10] },
+    { "id": "ParamBreath", "name": "Breathing Cycle", "min": 0, "max": 1, "default": 0 },
+    { "id": "ParamEyeLOpen", "name": "Eye Left Open (Amber)", "min": 0, "max": 1.2, "default": 1 },
+    { "id": "ParamEyeROpen", "name": "Eye Right Open (Blue)", "min": 0, "max": 1.2, "default": 1 },
+    { "id": "ParamEyeBallX", "name": "Gaze X", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamEyeBallY", "name": "Gaze Y", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamBrowLY", "name": "Brow Left Y", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamBrowRY", "name": "Brow Right Y", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamBrowLAngle", "name": "Brow Left Angle", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamBrowRAngle", "name": "Brow Right Angle", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamMouthOpenY", "name": "Mouth Open", "min": 0, "max": 1, "default": 0 },
+    { "id": "ParamMouthForm", "name": "Mouth Vowel/Form", "min": 0, "max": 7, "default": 0, "note": "0=Closed, 1=A, 2=I, 3=U, 4=E, 5=O, 6=Happy, 7=Sad" },
+    { "id": "ParamCheek", "name": "Cheek Blush", "min": 0, "max": 1, "default": 0 },
+    { "id": "ParamHairFront", "name": "Front Hair Sway Physics", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamHairSide", "name": "Side Hair Sway Physics", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamHairBack", "name": "Back Hair Sway Physics", "min": -1, "max": 1, "default": 0 },
+    { "id": "ParamHairAhoge", "name": "Ahoge Bounce Physics", "min": -1, "max": 1, "default": 0 }
+  ],
+  "head_keyform_assets": {
+    "face_3q_left": "02_layers_png/keyforms/Head_Face_Key_3Q_Left.png",
+    "face_3q_right": "02_layers_png/keyforms/Head_Face_Key_3Q_Right.png",
+    "face_profile_left": "02_layers_png/keyforms/Head_Face_Key_Profile_Left.png",
+    "face_profile_right": "02_layers_png/keyforms/Head_Face_Key_Profile_Right.png",
+    "face_pitch_up": "02_layers_png/keyforms/Head_Face_Key_Pitch_Up.png",
+    "face_pitch_down": "02_layers_png/keyforms/Head_Face_Key_Pitch_Down.png",
+    "face_underside_shadow": "02_layers_png/keyforms/Head_Face_Underside_Shadow.png",
+    "hair_inner_cap_hidden": "02_layers_png/keyforms/Head_Hair_Inner_Cap_Hidden.png",
+    "hair_profile_left_back": "02_layers_png/keyforms/Head_Hair_Profile_Left_Back.png",
+    "hair_profile_left_front": "02_layers_png/keyforms/Head_Hair_Profile_Left_Front.png",
+    "hair_profile_right_back": "02_layers_png/keyforms/Head_Hair_Profile_Right_Back.png",
+    "hair_profile_right_front": "02_layers_png/keyforms/Head_Hair_Profile_Right_Front.png",
+    "ear_hidden_profile_left": "02_layers_png/keyforms/Head_Ear_Hidden_Profile_Left.png",
+    "ear_hidden_profile_right": "02_layers_png/keyforms/Head_Ear_Hidden_Profile_Right.png",
+    "eye_profile_left_blue": "02_layers_png/keyforms/Head_Eye_Profile_Left_Blue.png",
+    "eye_profile_right_amber": "02_layers_png/keyforms/Head_Eye_Profile_Right_Amber.png"
+  },
+  "native_cubism_status": {
+    "moc3_exported": false,
+    "cmo3_exported": false,
+    "vtube_studio_verified": false,
+    "note": "Web/Canvas 2.5D rig + validated layered PSD prepared for Cubism import. Native .cmo3/.moc3 compilation requires Live2D Cubism Editor."
+  },
+  "vtube_studio_mapping": [
+    { "vts_input": "FaceAngleX", "output_param": "ParamAngleX", "input_range": [-30, 30], "output_range": [-30, 30], "smoothing": 15 },
+    { "vts_input": "FaceAngleY", "output_param": "ParamAngleY", "input_range": [-30, 30], "output_range": [-25, 25], "smoothing": 15 },
+    { "vts_input": "FaceAngleZ", "output_param": "ParamAngleZ", "input_range": [-30, 30], "output_range": [-20, 20], "smoothing": 18 },
+    { "vts_input": "EyeOpenLeft", "output_param": "ParamEyeLOpen", "input_range": [0, 1], "output_range": [0, 1.2], "smoothing": 10 },
+    { "vts_input": "EyeOpenRight", "output_param": "ParamEyeROpen", "input_range": [0, 1], "output_range": [0, 1.2], "smoothing": 10 },
+    { "vts_input": "EyeLeftX", "output_param": "ParamEyeBallX", "input_range": [-1, 1], "output_range": [-1, 1], "smoothing": 8 },
+    { "vts_input": "EyeLeftY", "output_param": "ParamEyeBallY", "input_range": [-1, 1], "output_range": [-1, 1], "smoothing": 8 },
+    { "vts_input": "Brows", "output_param": "ParamBrowLY", "input_range": [0, 1], "output_range": [-1, 1], "smoothing": 12 },
+    { "vts_input": "Brows", "output_param": "ParamBrowRY", "input_range": [0, 1], "output_range": [-1, 1], "smoothing": 12 },
+    { "vts_input": "MouthOpen", "output_param": "ParamMouthOpenY", "input_range": [0, 1], "output_range": [0, 1], "smoothing": 6 },
+    { "vts_input": "MouthSmile", "output_param": "ParamMouthForm", "input_range": [0, 1], "output_range": [0, 6], "smoothing": 10 },
+    { "vts_input": "FacePositionX", "output_param": "ParamBodyAngleX", "input_range": [-10, 10], "output_range": [-10, 10], "smoothing": 20 },
+    { "vts_input": "FacePositionY", "output_param": "ParamBodyAngleY", "input_range": [-10, 10], "output_range": [-10, 10], "smoothing": 20 }
+  ],
+  "deformer_hierarchy": {
+    "Root_Body": {
+      "pivot": "body_root",
+      "children": {
+        "Body_Lower_Rig": {
+          "pivot": "pelvis",
+          "layers": ["Body_Shoe_Left", "Body_Shoe_Right", "Body_Leg_Left_Lower", "Body_Leg_Right_Lower", "Body_Leg_Left_Thigh", "Body_Leg_Right_Thigh", "Clothing_Shorts_Main"]
+        },
+        "Body_Torso_Rig": {
+          "pivot": "torso",
+          "layers": ["Body_Neck_Base", "Clothing_Hoodie_Main", "Clothing_Hoodie_Drawstring"],
+          "children": {
+            "Arm_Left_Rig": { "pivot": "shoulder_left", "layers": ["Clothing_Sleeve_Left", "Body_Hand_Left"] },
+            "Arm_Right_Rig": { "pivot": "shoulder_right", "layers": ["Clothing_Sleeve_Right", "Body_Hand_Right"] },
+            "Head_Rig": {
+              "pivot": "head",
+              "children": {
+                "Hair_Back_Rig": { "layers": ["Head_Hair_Back_Main", "Head_Hair_Back_Left", "Head_Hair_Back_Right", "Head_Hair_Back_Inner_Shadow", "Head_Hair_Inner_Cap_Hidden", "Head_Hair_Profile_Left_Back", "Head_Hair_Profile_Right_Back"] },
+                "Ears_Rig": { "layers": ["Head_Ear_Left", "Head_Ear_Right", "Head_Ear_Hidden_Profile_Left", "Head_Ear_Hidden_Profile_Right"] },
+                "Face_Base_Rig": { "layers": ["Head_Face_Base", "Head_Face_Underside_Shadow", "Head_Face_Blush", "Head_Nose"] },
+                "Eyes_Rig": {
+                  "left_amber": ["Head_Eye_Left_Sclera", "Head_Eye_Left_Iris", "Head_Eye_Left_Highlight", "Head_Eye_Left_Lashes", "Head_Eye_Left_Closed", "Head_Eyebrow_Left", "Head_Eye_Profile_Right_Amber"],
+                  "right_blue": ["Head_Eye_Right_Sclera", "Head_Eye_Right_Iris", "Head_Eye_Right_Highlight", "Head_Eye_Right_Lashes", "Head_Eye_Right_Closed", "Head_Eyebrow_Right", "Head_Eye_Profile_Left_Blue"]
+                },
+                "Mouth_Rig": {
+                  "layers": ["Head_Mouth_Closed", "Head_Mouth_A", "Head_Mouth_I", "Head_Mouth_U", "Head_Mouth_E", "Head_Mouth_O", "Head_Mouth_Happy", "Head_Mouth_Sad"]
+                },
+                "Hair_Front_Rig": {
+                  "layers": ["Head_Hair_Side_Left", "Head_Hair_Side_Right", "Head_Hair_Front_Center", "Head_Hair_Clip_Green", "Head_Hair_Ahoge", "Head_Hair_Profile_Left_Front", "Head_Hair_Profile_Right_Front"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "physics": [
+    { "id": "Phy_Hair_Front", "stiffness": 18.0, "damping": 0.86, "gain": 0.45, "targets": ["Head_Hair_Front_Center", "Head_Hair_Clip_Green"] },
+    { "id": "Phy_Hair_Side", "stiffness": 14.0, "damping": 0.84, "gain": 0.72, "targets": ["Head_Hair_Side_Left", "Head_Hair_Side_Right"] },
+    { "id": "Phy_Hair_Back", "stiffness": 11.0, "damping": 0.82, "gain": 0.95, "targets": ["Head_Hair_Back_Main", "Head_Hair_Back_Left", "Head_Hair_Back_Right"] },
+    { "id": "Phy_Ahoge", "stiffness": 24.0, "damping": 0.80, "gain": 1.35, "targets": ["Head_Hair_Ahoge"] },
+    { "id": "Phy_Drawstring", "stiffness": 22.0, "damping": 0.84, "gain": 0.55, "targets": ["Clothing_Hoodie_Drawstring"] }
+  ],
+  "expressions": {
+    "neutral":   { "eyeL": 1.0, "eyeR": 1.0, "browLY": 0.0,  "browRY": 0.0,  "browAngle": 0.0,  "mouthForm": 0, "blush": 0.0 },
+    "happy":     { "eyeL": 0.0, "eyeR": 0.0, "browLY": 0.35, "browRY": 0.35, "browAngle": 0.15, "mouthForm": 6, "blush": 0.55 },
+    "sad":       { "eyeL": 0.85,"eyeR": 0.85,"browLY": -0.35,"browRY": -0.35,"browAngle": -0.24,"mouthForm": 7, "blush": 0.22 },
+    "angry":     { "eyeL": 0.86,"eyeR": 0.86,"browLY": 0.45, "browRY": 0.45, "browAngle": 0.26, "mouthForm": 7, "blush": 0.14 },
+    "surprised": { "eyeL": 1.18,"eyeR": 1.18,"browLY": 0.78, "browRY": 0.78, "browAngle": 0.0,  "mouthForm": 5, "blush": 0.0 },
+    "wink":      { "eyeL": 1.0, "eyeR": 0.0, "browLY": 0.15, "browRY": -0.1, "browAngle": 0.05, "mouthForm": 6, "blush": 0.35 },
+    "sleepy":    { "eyeL": 0.42,"eyeR": 0.42,"browLY": -0.25,"browRY": -0.25,"browAngle": -0.25,"mouthForm": 0, "blush": 0.08 }
+  }
+}

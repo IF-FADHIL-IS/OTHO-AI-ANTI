@@ -1,0 +1,1644 @@
+{
+  "character": "Ohto Ai",
+  "revision": "round4_restored_r2_anatomy_with_v3_rotation_and_scale_fix",
+  "canvas": {
+    "width": 832,
+    "height": 1248
+  },
+  "bag_default_visible": false,
+  "source_priority": [
+    "Paket_Lengkap_Referensi_Ohto_Ai/00_ORIGINAL_OHTO_AI_REFERENCE.webp",
+    "backup_round3_pre_head_ear_fix/deliverables/ (restored approved facial anatomy)",
+    "Paket_Lengkap_Referensi_Ohto_Ai/06_ADDITIONAL_PRODUCTION_SHEETS/Ohto Ai Live2D Character Sheet.png",
+    "deliverables/01_master_artwork/base_fullbody_nobag.jpg",
+    "deliverables/01_master_artwork/head_hair_decomposition.jpg",
+    "deliverables/01_master_artwork/expression_mouth_bag_sheet.jpg"
+  ],
+  "head_anchors": {
+    "head_cx": 417.5,
+    "chin_y": 280.0,
+    "eye_mid_x": 417.5,
+    "eye_mid_y": 210.5,
+    "left_eye": [
+      385.0,
+      210.5
+    ],
+    "right_eye": [
+      450.0,
+      210.5
+    ],
+    "eye_dist": 65.0,
+    "eye_scale": 0.358,
+    "nose_center": [
+      417.8,
+      232.0
+    ],
+    "mouth_center": [
+      417.5,
+      254.0
+    ],
+    "face_width_eye_line": 102.0,
+    "face_width_cheek_line": 96.0,
+    "face_width_mouth_line": 87.0,
+    "eye_to_chin_ratio": 1.069
+  },
+  "face_contour_keyforms": {
+    "front": [
+      [
+        417.5,
+        134.0
+      ],
+      [
+        447.0,
+        140.0
+      ],
+      [
+        467.5,
+        162.0
+      ],
+      [
+        471.0,
+        192.0
+      ],
+      [
+        468.5,
+        215.0
+      ],
+      [
+        465.0,
+        235.5
+      ],
+      [
+        459.5,
+        252.0
+      ],
+      [
+        448.0,
+        265.0
+      ],
+      [
+        433.0,
+        274.5
+      ],
+      [
+        417.5,
+        280.0
+      ],
+      [
+        402.0,
+        274.5
+      ],
+      [
+        387.0,
+        265.0
+      ],
+      [
+        375.5,
+        252.0
+      ],
+      [
+        370.0,
+        235.5
+      ],
+      [
+        366.5,
+        215.0
+      ],
+      [
+        364.0,
+        192.0
+      ],
+      [
+        367.5,
+        162.0
+      ],
+      [
+        388.0,
+        140.0
+      ]
+    ],
+    "yaw_neg40": [
+      [
+        420.5,
+        134.0
+      ],
+      [
+        452.0,
+        140.0
+      ],
+      [
+        472.5,
+        163.0
+      ],
+      [
+        477.0,
+        194.0
+      ],
+      [
+        475.5,
+        217.5
+      ],
+      [
+        471.0,
+        238.5
+      ],
+      [
+        462.5,
+        254.0
+      ],
+      [
+        446.5,
+        267.0
+      ],
+      [
+        424.5,
+        275.5
+      ],
+      [
+        404.5,
+        279.8
+      ],
+      [
+        389.5,
+        273.5
+      ],
+      [
+        379.5,
+        263.5
+      ],
+      [
+        372.5,
+        249.5
+      ],
+      [
+        367.5,
+        234.5
+      ],
+      [
+        369.5,
+        213.5
+      ],
+      [
+        369.0,
+        190.5
+      ],
+      [
+        374.0,
+        161.0
+      ],
+      [
+        394.0,
+        140.0
+      ]
+    ],
+    "yaw_pos40": [
+      [
+        414.5,
+        134.0
+      ],
+      [
+        441.0,
+        140.0
+      ],
+      [
+        461.0,
+        161.0
+      ],
+      [
+        466.0,
+        190.5
+      ],
+      [
+        465.5,
+        213.5
+      ],
+      [
+        467.5,
+        234.5
+      ],
+      [
+        462.5,
+        249.5
+      ],
+      [
+        455.5,
+        263.5
+      ],
+      [
+        445.5,
+        273.5
+      ],
+      [
+        430.5,
+        279.8
+      ],
+      [
+        410.5,
+        275.5
+      ],
+      [
+        388.5,
+        267.0
+      ],
+      [
+        372.5,
+        254.0
+      ],
+      [
+        364.0,
+        238.5
+      ],
+      [
+        359.5,
+        217.5
+      ],
+      [
+        358.0,
+        194.0
+      ],
+      [
+        362.5,
+        163.0
+      ],
+      [
+        383.0,
+        140.0
+      ]
+    ],
+    "yaw_neg90": [
+      [
+        424.0,
+        134.0
+      ],
+      [
+        458.0,
+        142.0
+      ],
+      [
+        478.0,
+        168.0
+      ],
+      [
+        482.0,
+        202.0
+      ],
+      [
+        476.0,
+        234.0
+      ],
+      [
+        463.0,
+        255.0
+      ],
+      [
+        444.0,
+        265.0
+      ],
+      [
+        422.0,
+        271.5
+      ],
+      [
+        403.0,
+        275.5
+      ],
+      [
+        389.0,
+        274.5
+      ],
+      [
+        381.0,
+        265.5
+      ],
+      [
+        381.2,
+        258.5
+      ],
+      [
+        378.0,
+        252.0
+      ],
+      [
+        377.5,
+        243.5
+      ],
+      [
+        369.5,
+        235.5
+      ],
+      [
+        377.5,
+        223.0
+      ],
+      [
+        377.0,
+        203.0
+      ],
+      [
+        381.5,
+        174.0
+      ],
+      [
+        397.5,
+        146.0
+      ]
+    ],
+    "yaw_pos90": [
+      [
+        411.0,
+        134.0
+      ],
+      [
+        437.5,
+        146.0
+      ],
+      [
+        453.5,
+        174.0
+      ],
+      [
+        458.0,
+        203.0
+      ],
+      [
+        457.5,
+        223.0
+      ],
+      [
+        465.5,
+        235.5
+      ],
+      [
+        457.5,
+        243.5
+      ],
+      [
+        457.0,
+        252.0
+      ],
+      [
+        453.8,
+        258.5
+      ],
+      [
+        454.0,
+        265.5
+      ],
+      [
+        446.0,
+        274.5
+      ],
+      [
+        432.0,
+        275.5
+      ],
+      [
+        413.0,
+        271.5
+      ],
+      [
+        391.0,
+        265.0
+      ],
+      [
+        372.0,
+        255.0
+      ],
+      [
+        359.0,
+        234.0
+      ],
+      [
+        353.0,
+        202.0
+      ],
+      [
+        357.0,
+        168.0
+      ],
+      [
+        377.0,
+        142.0
+      ]
+    ],
+    "pitch_pos25": [
+      [
+        417.5,
+        134.0
+      ],
+      [
+        447.0,
+        140.0
+      ],
+      [
+        467.5,
+        162.0
+      ],
+      [
+        471.0,
+        192.0
+      ],
+      [
+        468.5,
+        215.0
+      ],
+      [
+        466.5,
+        233.7
+      ],
+      [
+        462.7,
+        248.0
+      ],
+      [
+        451.2,
+        258.5
+      ],
+      [
+        433.0,
+        266.1
+      ],
+      [
+        417.5,
+        270.5
+      ],
+      [
+        402.0,
+        266.1
+      ],
+      [
+        383.8,
+        258.5
+      ],
+      [
+        372.3,
+        248.0
+      ],
+      [
+        368.5,
+        233.7
+      ],
+      [
+        366.5,
+        215.0
+      ],
+      [
+        364.0,
+        192.0
+      ],
+      [
+        367.5,
+        162.0
+      ],
+      [
+        388.0,
+        140.0
+      ]
+    ],
+    "pitch_neg25": [
+      [
+        417.5,
+        131.8
+      ],
+      [
+        447.0,
+        137.8
+      ],
+      [
+        467.5,
+        159.8
+      ],
+      [
+        471.0,
+        189.8
+      ],
+      [
+        468.5,
+        212.8
+      ],
+      [
+        463.8,
+        233.3
+      ],
+      [
+        457.1,
+        250.8
+      ],
+      [
+        445.6,
+        265.5
+      ],
+      [
+        431.8,
+        276.9
+      ],
+      [
+        417.5,
+        283.8
+      ],
+      [
+        403.2,
+        276.9
+      ],
+      [
+        389.4,
+        265.5
+      ],
+      [
+        377.9,
+        250.8
+      ],
+      [
+        371.2,
+        233.3
+      ],
+      [
+        366.5,
+        212.8
+      ],
+      [
+        364.0,
+        189.8
+      ],
+      [
+        367.5,
+        159.8
+      ],
+      [
+        388.0,
+        137.8
+      ]
+    ]
+  },
+  "psd_file": "deliverables/06_psd_master/OHTO_AI_MASTER_LIVE2D.psd",
+  "psd_validation": {
+    "valid": true,
+    "version": 1,
+    "width": 832,
+    "height": 1248,
+    "channels": 4,
+    "depth": 8,
+    "mode": 3,
+    "layer_count": 95,
+    "file_bytes": 2173574,
+    "sample_layers": [
+      "</Layer group>",
+      "Head_Hair_Back_Main",
+      "Head_Hair_Back_Left",
+      "Head_Hair_Back_Right",
+      "Head_Hair_Back_Inner_Shadow",
+      "Head_Hair_Inner_Cap_Hidden",
+      "Hair_Back",
+      "</Layer group>",
+      "Body_Shoe_Right",
+      "Body_Shoe_Left"
+    ]
+  },
+  "layer_count": 51,
+  "keyform_count": 16,
+  "protected_hashes_verified": 36,
+  "layers": [
+    {
+      "name": "Head_Eye_Left_Sclera",
+      "file": "02_layers_png/Head_Eye_Left_Sclera.png",
+      "bbox": [
+        366,
+        199,
+        400,
+        223
+      ],
+      "size": [
+        34,
+        24
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Left_Iris",
+      "file": "02_layers_png/Head_Eye_Left_Iris.png",
+      "bbox": [
+        375,
+        198,
+        396,
+        225
+      ],
+      "size": [
+        21,
+        27
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Left_Highlight",
+      "file": "02_layers_png/Head_Eye_Left_Highlight.png",
+      "bbox": [
+        380,
+        200,
+        393,
+        218
+      ],
+      "size": [
+        13,
+        18
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Left_Lashes",
+      "file": "02_layers_png/Head_Eye_Left_Lashes.png",
+      "bbox": [
+        360,
+        188,
+        406,
+        225
+      ],
+      "size": [
+        46,
+        37
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Left_Closed",
+      "file": "02_layers_png/Head_Eye_Left_Closed.png",
+      "bbox": [
+        364,
+        207,
+        400,
+        215
+      ],
+      "size": [
+        36,
+        8
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eyebrow_Left",
+      "file": "02_layers_png/Head_Eyebrow_Left.png",
+      "bbox": [
+        362,
+        183,
+        406,
+        193
+      ],
+      "size": [
+        44,
+        10
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Right_Sclera",
+      "file": "02_layers_png/Head_Eye_Right_Sclera.png",
+      "bbox": [
+        435,
+        199,
+        468,
+        223
+      ],
+      "size": [
+        33,
+        24
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Right_Iris",
+      "file": "02_layers_png/Head_Eye_Right_Iris.png",
+      "bbox": [
+        439,
+        198,
+        460,
+        225
+      ],
+      "size": [
+        21,
+        27
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Right_Highlight",
+      "file": "02_layers_png/Head_Eye_Right_Highlight.png",
+      "bbox": [
+        444,
+        200,
+        459,
+        219
+      ],
+      "size": [
+        15,
+        19
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Right_Lashes",
+      "file": "02_layers_png/Head_Eye_Right_Lashes.png",
+      "bbox": [
+        430,
+        188,
+        474,
+        225
+      ],
+      "size": [
+        44,
+        37
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eye_Right_Closed",
+      "file": "02_layers_png/Head_Eye_Right_Closed.png",
+      "bbox": [
+        435,
+        207,
+        471,
+        215
+      ],
+      "size": [
+        36,
+        8
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Eyebrow_Right",
+      "file": "02_layers_png/Head_Eyebrow_Right.png",
+      "bbox": [
+        430,
+        184,
+        472,
+        193
+      ],
+      "size": [
+        42,
+        9
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Back_Main",
+      "file": "02_layers_png/Head_Hair_Back_Main.png",
+      "bbox": [
+        315,
+        113,
+        519,
+        292
+      ],
+      "size": [
+        204,
+        179
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Back_Left",
+      "file": "02_layers_png/Head_Hair_Back_Left.png",
+      "bbox": [
+        315,
+        149,
+        415,
+        291
+      ],
+      "size": [
+        100,
+        142
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Back_Right",
+      "file": "02_layers_png/Head_Hair_Back_Right.png",
+      "bbox": [
+        423,
+        149,
+        519,
+        291
+      ],
+      "size": [
+        96,
+        142
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Back_Inner_Shadow",
+      "file": "02_layers_png/Head_Hair_Back_Inner_Shadow.png",
+      "bbox": [
+        335,
+        223,
+        497,
+        291
+      ],
+      "size": [
+        162,
+        68
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Ear_Left",
+      "file": "02_layers_png/Head_Ear_Left.png",
+      "bbox": [
+        360,
+        211,
+        394,
+        250
+      ],
+      "size": [
+        34,
+        39
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Ear_Right",
+      "file": "02_layers_png/Head_Ear_Right.png",
+      "bbox": [
+        442,
+        211,
+        476,
+        250
+      ],
+      "size": [
+        34,
+        39
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Neck_Base",
+      "file": "02_layers_png/Body_Neck_Base.png",
+      "bbox": [
+        381,
+        253,
+        456,
+        313
+      ],
+      "size": [
+        75,
+        60
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Face_Base",
+      "file": "02_layers_png/Head_Face_Base.png",
+      "bbox": [
+        363,
+        133,
+        472,
+        281
+      ],
+      "size": [
+        109,
+        148
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Face_Blush",
+      "file": "02_layers_png/Head_Face_Blush.png",
+      "bbox": [
+        360,
+        221,
+        476,
+        255
+      ],
+      "size": [
+        116,
+        34
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Nose",
+      "file": "02_layers_png/Head_Nose.png",
+      "bbox": [
+        416,
+        229,
+        420,
+        235
+      ],
+      "size": [
+        4,
+        6
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Side_Left",
+      "file": "02_layers_png/Head_Hair_Side_Left.png",
+      "bbox": [
+        320,
+        114,
+        383,
+        272
+      ],
+      "size": [
+        63,
+        158
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Side_Right",
+      "file": "02_layers_png/Head_Hair_Side_Right.png",
+      "bbox": [
+        451,
+        114,
+        517,
+        278
+      ],
+      "size": [
+        66,
+        164
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Front_Center",
+      "file": "02_layers_png/Head_Hair_Front_Center.png",
+      "bbox": [
+        350,
+        109,
+        487,
+        196
+      ],
+      "size": [
+        137,
+        87
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Clip_Green",
+      "file": "02_layers_png/Head_Hair_Clip_Green.png",
+      "bbox": [
+        367,
+        167,
+        390,
+        192
+      ],
+      "size": [
+        23,
+        25
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Hair_Ahoge",
+      "file": "02_layers_png/Head_Hair_Ahoge.png",
+      "bbox": [
+        406,
+        77,
+        464,
+        121
+      ],
+      "size": [
+        58,
+        44
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_A",
+      "file": "02_layers_png/Head_Mouth_A.png",
+      "bbox": [
+        396,
+        238,
+        439,
+        279
+      ],
+      "size": [
+        43,
+        41
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_I",
+      "file": "02_layers_png/Head_Mouth_I.png",
+      "bbox": [
+        399,
+        240,
+        436,
+        275
+      ],
+      "size": [
+        37,
+        35
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_U",
+      "file": "02_layers_png/Head_Mouth_U.png",
+      "bbox": [
+        400,
+        242,
+        435,
+        275
+      ],
+      "size": [
+        35,
+        33
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_E",
+      "file": "02_layers_png/Head_Mouth_E.png",
+      "bbox": [
+        398,
+        239,
+        438,
+        277
+      ],
+      "size": [
+        40,
+        38
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_O",
+      "file": "02_layers_png/Head_Mouth_O.png",
+      "bbox": [
+        396,
+        238,
+        439,
+        279
+      ],
+      "size": [
+        43,
+        41
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_Closed",
+      "file": "02_layers_png/Head_Mouth_Closed.png",
+      "bbox": [
+        409,
+        256,
+        426,
+        259
+      ],
+      "size": [
+        17,
+        3
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_Happy",
+      "file": "02_layers_png/Head_Mouth_Happy.png",
+      "bbox": [
+        405,
+        256,
+        430,
+        268
+      ],
+      "size": [
+        25,
+        12
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Head_Mouth_Sad",
+      "file": "02_layers_png/Head_Mouth_Sad.png",
+      "bbox": [
+        410,
+        255,
+        425,
+        259
+      ],
+      "size": [
+        15,
+        4
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Clothing_Sleeve_Left",
+      "file": "02_layers_png/Clothing_Sleeve_Left.png",
+      "bbox": [
+        195,
+        311,
+        339,
+        677
+      ],
+      "size": [
+        144,
+        366
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Clothing_Sleeve_Right",
+      "file": "02_layers_png/Clothing_Sleeve_Right.png",
+      "bbox": [
+        494,
+        318,
+        637,
+        677
+      ],
+      "size": [
+        143,
+        359
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Hand_Left",
+      "file": "02_layers_png/Body_Hand_Left.png",
+      "bbox": [
+        177,
+        616,
+        245,
+        712
+      ],
+      "size": [
+        68,
+        96
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Hand_Right",
+      "file": "02_layers_png/Body_Hand_Right.png",
+      "bbox": [
+        588,
+        616,
+        655,
+        711
+      ],
+      "size": [
+        67,
+        95
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Clothing_Hoodie_Main",
+      "file": "02_layers_png/Clothing_Hoodie_Main.png",
+      "bbox": [
+        284,
+        284,
+        549,
+        661
+      ],
+      "size": [
+        265,
+        377
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Clothing_Hoodie_Pocket_Detail",
+      "file": "02_layers_png/Clothing_Hoodie_Pocket_Detail.png",
+      "bbox": [
+        329,
+        517,
+        504,
+        640
+      ],
+      "size": [
+        175,
+        123
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Clothing_Hoodie_Drawstring",
+      "file": "02_layers_png/Clothing_Hoodie_Drawstring.png",
+      "bbox": [
+        396,
+        314,
+        437,
+        365
+      ],
+      "size": [
+        41,
+        51
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Clothing_Shorts_Main",
+      "file": "02_layers_png/Clothing_Shorts_Main.png",
+      "bbox": [
+        301,
+        616,
+        533,
+        714
+      ],
+      "size": [
+        232,
+        98
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Leg_Left_Thigh",
+      "file": "02_layers_png/Body_Leg_Left_Thigh.png",
+      "bbox": [
+        315,
+        660,
+        414,
+        899
+      ],
+      "size": [
+        99,
+        239
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Leg_Left_Lower",
+      "file": "02_layers_png/Body_Leg_Left_Lower.png",
+      "bbox": [
+        326,
+        848,
+        396,
+        1114
+      ],
+      "size": [
+        70,
+        266
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Shoe_Left",
+      "file": "02_layers_png/Body_Shoe_Left.png",
+      "bbox": [
+        333,
+        1097,
+        408,
+        1221
+      ],
+      "size": [
+        75,
+        124
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Leg_Right_Thigh",
+      "file": "02_layers_png/Body_Leg_Right_Thigh.png",
+      "bbox": [
+        419,
+        660,
+        518,
+        899
+      ],
+      "size": [
+        99,
+        239
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Leg_Right_Lower",
+      "file": "02_layers_png/Body_Leg_Right_Lower.png",
+      "bbox": [
+        436,
+        848,
+        505,
+        1114
+      ],
+      "size": [
+        69,
+        266
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Body_Shoe_Right",
+      "file": "02_layers_png/Body_Shoe_Right.png",
+      "bbox": [
+        423,
+        1097,
+        499,
+        1221
+      ],
+      "size": [
+        76,
+        124
+      ],
+      "toggleable_bag": false,
+      "default_visible": true
+    },
+    {
+      "name": "Accessory_Bag_Body",
+      "file": "02_layers_png/Accessory_Bag_Body.png",
+      "bbox": [
+        507,
+        502,
+        613,
+        635
+      ],
+      "size": [
+        106,
+        133
+      ],
+      "toggleable_bag": true,
+      "default_visible": false
+    },
+    {
+      "name": "Accessory_Bag_Strap_Front",
+      "file": "02_layers_png/Accessory_Bag_Strap_Front.png",
+      "bbox": [
+        342,
+        295,
+        558,
+        534
+      ],
+      "size": [
+        216,
+        239
+      ],
+      "toggleable_bag": true,
+      "default_visible": false
+    }
+  ],
+  "keyforms": [
+    {
+      "name": "Head_Face_Key_3Q_Left",
+      "file": "02_layers_png/keyforms/Head_Face_Key_3Q_Left.png",
+      "bbox": [
+        366,
+        133,
+        478,
+        281
+      ],
+      "size": [
+        112,
+        148
+      ]
+    },
+    {
+      "name": "Head_Face_Key_3Q_Right",
+      "file": "02_layers_png/keyforms/Head_Face_Key_3Q_Right.png",
+      "bbox": [
+        357,
+        133,
+        469,
+        281
+      ],
+      "size": [
+        112,
+        148
+      ]
+    },
+    {
+      "name": "Head_Face_Key_Profile_Left",
+      "file": "02_layers_png/keyforms/Head_Face_Key_Profile_Left.png",
+      "bbox": [
+        368,
+        133,
+        483,
+        277
+      ],
+      "size": [
+        115,
+        144
+      ]
+    },
+    {
+      "name": "Head_Face_Key_Profile_Right",
+      "file": "02_layers_png/keyforms/Head_Face_Key_Profile_Right.png",
+      "bbox": [
+        352,
+        133,
+        467,
+        277
+      ],
+      "size": [
+        115,
+        144
+      ]
+    },
+    {
+      "name": "Head_Face_Key_Pitch_Up",
+      "file": "02_layers_png/keyforms/Head_Face_Key_Pitch_Up.png",
+      "bbox": [
+        363,
+        133,
+        472,
+        272
+      ],
+      "size": [
+        109,
+        139
+      ]
+    },
+    {
+      "name": "Head_Face_Key_Pitch_Down",
+      "file": "02_layers_png/keyforms/Head_Face_Key_Pitch_Down.png",
+      "bbox": [
+        363,
+        131,
+        472,
+        285
+      ],
+      "size": [
+        109,
+        154
+      ]
+    },
+    {
+      "name": "Head_Eye_Profile_Left_Blue",
+      "file": "02_layers_png/keyforms/Head_Eye_Profile_Left_Blue.png",
+      "bbox": [
+        379,
+        190,
+        406,
+        226
+      ],
+      "size": [
+        27,
+        36
+      ]
+    },
+    {
+      "name": "Head_Eye_Profile_Right_Amber",
+      "file": "02_layers_png/keyforms/Head_Eye_Profile_Right_Amber.png",
+      "bbox": [
+        429,
+        190,
+        456,
+        226
+      ],
+      "size": [
+        27,
+        36
+      ]
+    },
+    {
+      "name": "Head_Ear_Hidden_Profile_Left",
+      "file": "02_layers_png/keyforms/Head_Ear_Hidden_Profile_Left.png",
+      "bbox": [
+        424,
+        205,
+        461,
+        252
+      ],
+      "size": [
+        37,
+        47
+      ]
+    },
+    {
+      "name": "Head_Ear_Hidden_Profile_Right",
+      "file": "02_layers_png/keyforms/Head_Ear_Hidden_Profile_Right.png",
+      "bbox": [
+        374,
+        205,
+        411,
+        252
+      ],
+      "size": [
+        37,
+        47
+      ]
+    },
+    {
+      "name": "Head_Hair_Inner_Cap_Hidden",
+      "file": "02_layers_png/keyforms/Head_Hair_Inner_Cap_Hidden.png",
+      "bbox": [
+        357,
+        129,
+        478,
+        263
+      ],
+      "size": [
+        121,
+        134
+      ]
+    },
+    {
+      "name": "Head_Hair_Profile_Left_Back",
+      "file": "02_layers_png/keyforms/Head_Hair_Profile_Left_Back.png",
+      "bbox": [
+        371,
+        111,
+        527,
+        275
+      ],
+      "size": [
+        156,
+        164
+      ]
+    },
+    {
+      "name": "Head_Hair_Profile_Left_Front",
+      "file": "02_layers_png/keyforms/Head_Hair_Profile_Left_Front.png",
+      "bbox": [
+        358,
+        112,
+        490,
+        277
+      ],
+      "size": [
+        132,
+        165
+      ]
+    },
+    {
+      "name": "Head_Hair_Profile_Right_Back",
+      "file": "02_layers_png/keyforms/Head_Hair_Profile_Right_Back.png",
+      "bbox": [
+        308,
+        111,
+        464,
+        275
+      ],
+      "size": [
+        156,
+        164
+      ]
+    },
+    {
+      "name": "Head_Hair_Profile_Right_Front",
+      "file": "02_layers_png/keyforms/Head_Hair_Profile_Right_Front.png",
+      "bbox": [
+        345,
+        112,
+        477,
+        277
+      ],
+      "size": [
+        132,
+        165
+      ]
+    },
+    {
+      "name": "Head_Face_Underside_Shadow",
+      "file": "02_layers_png/keyforms/Head_Face_Underside_Shadow.png",
+      "bbox": [
+        381,
+        254,
+        455,
+        292
+      ],
+      "size": [
+        74,
+        38
+      ]
+    }
+  ]
+}

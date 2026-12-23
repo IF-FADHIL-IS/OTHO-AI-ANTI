@@ -1,0 +1,20 @@
+ADDENDUM — REFERENSI KONSEP TAMBAHAN
+====================================
+
+File 04 dan 05 menambahkan lembar konsep tambahan untuk turnaround,
+sudut kepala, ekspresi, rambut, variasi pakaian, serta pose.
+
+Peringatan:
+Semua lembar berlabel AI_CONCEPT adalah ilustrasi konsep hasil generasi,
+bukan aset produksi atau desain resmi yang terverifikasi. Teks label,
+anatomi, perspektif, warna, dan detail kecil pada gambar dapat keliru.
+Jangan menyalin panel secara otomatis menjadi aset final.
+
+Urutan prioritas:
+1. Aset asli proyek dan gambar sumber pemilik.
+2. Pemeriksaan visual serta struktur layer yang benar-benar tersedia.
+3. Ilustrasi AI sebagai referensi konseptual tambahan saja.
+
+Jika ada perbedaan, pertahankan desain sumber asli. Untuk area yang tidak
+terlihat pada sumber, dokumentasikan asumsi dan lakukan rekonstruksi
+konservatif. Validasi semua perubahan melalui render aktual.

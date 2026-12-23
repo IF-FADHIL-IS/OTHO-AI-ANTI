@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ohto Ai — Live2D Master Rig Viewer &amp; QA Studio (v3.1)</title>
+<style>
+  :root {
+    --bg: #0f1422;
+    --panel: #161d31;
+    --panel-2: #1d2640;
+    --border: #2a3658;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #f5c922;
+    --accent-blue: #4c8dff;
+    --accent-green: #6ad145;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  .layout {
+    display: grid; grid-template-columns: 1fr 330px; height: 100vh; width: 100vw;
+  }
+  .stage-wrap {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #243052 0%, #141b2e 58%, #0d1220 100%);
+    overflow: hidden;
+  }
+  .stage-wrap.light-bg {
+    background: linear-gradient(180deg, #f8faff 0%, #edf2fa 100%);
+  }
+  canvas#rigCanvas {
+    max-height: 100%; max-width: 100%; display: block;
+  }
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; display: flex; gap: 10px; align-items: center;
+    background: rgba(18, 24, 42, 0.88); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 10px; backdrop-filter: blur(8px);
+    font-size: 13px;
+  }
+  .hud-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 8px rgba(245, 201, 34, 0.65);
+  }
+  .hud-title { font-weight: 700; letter-spacing: 0.02em; }
+  .hud-meta { color: var(--muted); font-size: 12px; }
+  .hud-badge {
+    position: absolute; bottom: 14px; left: 16px;
+    background: rgba(18, 24, 42, 0.86); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+  .hud-badge strong { color: var(--text); }
+  .sidebar {
+    background: var(--panel); border-left: 1px solid var(--border);
+    padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .section {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 12px;
+  }
+  .section h2 {
+    margin: 0 0 9px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .slider-row {
+    display: grid; grid-template-columns: 92px 1fr 40px; gap: 8px; align-items: center;
+    margin-bottom: 6px; font-size: 12px;
+  }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-row label { color: var(--muted); white-space: nowrap; }
+  .slider-row span { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); font-size: 11px; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent-blue); cursor: pointer; height: 4px;
+  }
+  .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .btn-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .btn-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+  .btn-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  button {
+    background: #141c31; color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 4px; font-size: 11px; cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  button:hover { border-color: var(--accent-blue); background: #202c4d; }
+  button.active {
+    background: var(--accent-blue); border-color: #77adff; color: #fff; font-weight: 600;
+  }
+  html.qa-static button, html.qa-static button:hover {
+    transition: none !important;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text); padding: 4px 0;
+  }
+  .toggle-row.muted { color: var(--muted); font-size: 11px; }
+  .toggle-row input[type="checkbox"] { accent-color: var(--accent-green); width: 15px; height: 15px; cursor: pointer; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: 62vh 38vh; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="rigCanvas" width="900" height="1080"></canvas>
+    <div class="hud-top">
+      <div class="hud-dot"></div>
+      <span class="hud-title">OHTO AI — LIVE2D RIG v3.1</span>
+      <span class="hud-meta" id="hudStatus">Loading layers &amp; keyforms…</span>
+    </div>
+    <div class="hud-badge" id="hudReadout">
+      Yaw: <strong>0°</strong> · Pitch: <strong>0°</strong> · Roll: <strong>0°</strong> · Expr: <strong>neutral</strong> · Mouth: <strong>Closed</strong>
+    </div>
+    <video id="webcamVideo" playsinline muted autoplay style="display:none;position:absolute;right:14px;bottom:14px;width:168px;height:126px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.22);transform:scaleX(-1);background:#000;box-shadow:0 8px 24px rgba(0,0,0,0.45);z-index:5;"></video>
+  </div>
+
+  <aside class="sidebar">
+    <div class="section">
+      <h2>Head 9-Axis Rotation &amp; Profiles</h2>
+      <div class="slider-row"><label>Yaw (X)</label><input id="yaw" type="range" min="-45" max="45" value="0" step="1" /><span id="yawVal">0°</span></div>
+      <div class="slider-row"><label>Pitch (Y)</label><input id="pitch" type="range" min="-25" max="25" value="0" step="1" /><span id="pitchVal">0°</span></div>
+      <div class="slider-row"><label>Roll (Z)</label><input id="roll" type="range" min="-20" max="20" value="0" step="1" /><span id="rollVal">0°</span></div>
+      <div class="btn-grid cols-5" style="margin-top:8px">
+        <button data-dir="-45,0">-45°</button>
+        <button data-dir="-30,0">3/4 L</button>
+        <button data-dir="0,0" class="active">Front</button>
+        <button data-dir="30,0">3/4 R</button>
+        <button data-dir="45,0">+45°</button>
+      </div>
+      <div class="btn-grid" style="margin-top:6px">
+        <button data-dir="-35,20">Up-L</button><button data-dir="0,25">Up</button><button data-dir="35,20">Up-R</button>
+        <button data-dir="-40,0">Mid-L</button><button data-dir="0,0">Center</button><button data-dir="40,0">Mid-R</button>
+        <button data-dir="-35,-20">Dn-L</button><button data-dir="0,-25">Down</button><button data-dir="35,-20">Dn-R</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Eyes &amp; Gaze</h2>
+      <div class="slider-row"><label>Eye L (Amber)</label><input id="eyeL" type="range" min="0" max="1.2" value="1" step="0.02" /><span id="eyeLVal">1.00</span></div>
+      <div class="slider-row"><label>Eye R (Blue)</label><input id="eyeR" type="range" min="0" max="1.2" value="1" step="0.02" /><span id="eyeRVal">1.00</span></div>
+      <div class="slider-row"><label>Gaze X</label><input id="gazeX" type="range" min="-1" max="1" value="0" step="0.05" /><span id="gazeXVal">0.00</span></div>
+      <div class="slider-row"><label>Gaze Y</label><input id="gazeY" type="range" min="-1" max="1" value="0" step="0.05" /><span id="gazeYVal">0.00</span></div>
+    </div>
+
+    <div class="section">
+      <h2>Expressions</h2>
+      <div class="btn-grid cols-4" id="exprButtons">
+        <button data-expr="neutral" class="active">Neutral</button>
+        <button data-expr="happy">Happy</button>
+        <button data-expr="sad">Sad</button>
+        <button data-expr="angry">Angry</button>
+        <button data-expr="surprised">Surprised</button>
+        <button data-expr="wink">Wink</button>
+        <button data-expr="sleepy">Sleepy</button>
+        <button id="btnReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Mouth Shapes (Lip-Sync)</h2>
+      <div class="btn-grid cols-4" id="mouthButtons">
+        <button data-mouth="Closed" class="active">Closed</button>
+        <button data-mouth="A">A</button>
+        <button data-mouth="I">I</button>
+        <button data-mouth="U">U</button>
+        <button data-mouth="E">E</button>
+        <button data-mouth="O">O</button>
+        <button data-mouth="Happy">Smile</button>
+        <button data-mouth="Sad">Frown</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Body &amp; Physics</h2>
+      <div class="slider-row"><label>Body Sway</label><input id="bodyZ" type="range" min="-10" max="10" value="0" step="0.5" /><span id="bodyZVal">0°</span></div>
+      <div class="slider-row"><label>Body Pitch</label><input id="bodyY" type="range" min="-10" max="10" value="0" step="0.5" /><span id="bodyYVal">0°</span></div>
+      <div class="toggle-row"><span>Auto Breath &amp; Blink</span><input id="autoToggle" type="checkbox" checked /></div>
+      <div class="toggle-row"><span>Physics (Hair / Ahoge / Cord)</span><input id="physicsToggle" type="checkbox" checked /></div>
+      <div class="toggle-row"><span>Light Studio Background</span><input id="lightBgToggle" type="checkbox" /></div>
+      <div class="toggle-row muted"><span>Legacy Bag Archive (Removed)</span><input id="bagToggle" type="checkbox" /></div>
+    </div>
+
+    <div class="section">
+      <h2>Webcam Face Tracking (Local)</h2>
+      <div class="btn-grid cols-2">
+        <button id="btnStartCam">Start Camera</button>
+        <button id="btnStopCam" disabled>Stop Camera</button>
+      </div>
+      <div class="btn-grid cols-1" style="margin-top:6px">
+        <button id="btnCalibrateCam" disabled>Calibrate Neutral</button>
+      </div>
+      <div class="slider-row" style="margin-top:8px"><label>Smoothing</label><input id="camSmooth" type="range" min="0" max="1" value="0.35" step="0.05" /><span id="camSmoothVal">0.35</span></div>
+      <div class="toggle-row"><span>Mirror Webcam</span><input id="camMirrorToggle" type="checkbox" checked /></div>
+      <div class="toggle-row"><span>Show Camera Preview</span><input id="camPreviewToggle" type="checkbox" checked /></div>
+      <div id="camStatus" style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.4;">Status: Idle (MediaPipe local ready)</div>
+    </div>
+
+    <div class="section">
+      <h2>QA View &amp; Debug Overlays</h2>
+      <div class="btn-grid cols-3">
+        <button id="zoomFull" class="active">Full Body</button>
+        <button id="zoomUpper">Upper Body</button>
+        <button id="zoomHead">Head Close-Up</button>
+      </div>
+      <div class="toggle-row" style="margin-top:6px"><span>Deformer Pivots &amp; Bones</span><input id="pivotsToggle" type="checkbox" /></div>
+      <div class="toggle-row"><span>Head 3D Sphere Mesh</span><input id="meshToggle" type="checkbox" /></div>
+      <div class="toggle-row"><span>Pointer Mouse Tracking</span><input id="mouseTrackToggle" type="checkbox" /></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const CW = 832, CH = 1248;
+  const LAYER_BASE = "../02_layers_png/";
+
+  const LAYER_NAMES = [
+    "Head_Hair_Back_Main","Head_Hair_Back_Left","Head_Hair_Back_Right","Head_Hair_Back_Inner_Shadow",
+    "Body_Shoe_Right","Body_Shoe_Left","Body_Leg_Right_Lower","Body_Leg_Left_Lower",
+    "Body_Leg_Right_Thigh","Body_Leg_Left_Thigh","Clothing_Shorts_Main",
+    "Body_Neck_Base","Body_Hand_Right","Body_Hand_Left",
+    "Clothing_Sleeve_Right","Clothing_Sleeve_Left",
+    "Clothing_Hoodie_Main","Clothing_Hoodie_Drawstring",
+    "Accessory_Bag_Body","Accessory_Bag_Strap_Front",
+    "Head_Ear_Right","Head_Ear_Left","Head_Face_Base","Head_Face_Blush","Head_Nose",
+    "Head_Eye_Left_Sclera","Head_Eye_Left_Iris","Head_Eye_Left_Highlight","Head_Eye_Left_Lashes","Head_Eye_Left_Closed","Head_Eyebrow_Left",
+    "Head_Eye_Right_Sclera","Head_Eye_Right_Iris","Head_Eye_Right_Highlight","Head_Eye_Right_Lashes","Head_Eye_Right_Closed","Head_Eyebrow_Right",
+    "Head_Mouth_Closed","Head_Mouth_A","Head_Mouth_I","Head_Mouth_U","Head_Mouth_E","Head_Mouth_O","Head_Mouth_Happy","Head_Mouth_Sad",
+    "Head_Hair_Side_Right","Head_Hair_Side_Left","Head_Hair_Front_Center","Head_Hair_Clip_Green","Head_Hair_Ahoge",
+    "keyforms/Head_Hair_Inner_Cap_Hidden",
+    "keyforms/Head_Ear_Hidden_Profile_Left",
+    "keyforms/Head_Ear_Hidden_Profile_Right",
+    "keyforms/Head_Eye_Profile_Left_Blue",
+    "keyforms/Head_Eye_Profile_Right_Amber",
+    "keyforms/Head_Hair_Profile_Left_Back",
+    "keyforms/Head_Hair_Profile_Left_Front",
+    "keyforms/Head_Hair_Profile_Right_Back",
+    "keyforms/Head_Hair_Profile_Right_Front",
+    "keyforms/Head_Face_Underside_Shadow"
+  ];
+
+  // Restored R2 (backup_round3_pre_head_ear_fix) facial landmarks synced 1:1 with rebuild_head_ears_and_rig.py
+  // Eye distance kept strictly at V3.1 baseline (~63.8px pupil / 65.0px pivot); mouth pivot synced to dark-ink center (417.0, 257.0)
+  const PIVOTS = {
+    bodyRoot: [417.5, 1185], pelvis: [417.5, 675], torso: [417.5, 580], neck: [417.5, 300],
+    head: [417.5, 272], sphere: [417.5, 208.0],
+    eyeL: [385.0, 210.5], eyeR: [450.0, 210.5],
+    earL: [368.0, 229.0], earR: [467.0, 229.0],
+    mouth: [417.0, 257.0], nose: [417.8, 232.0],
+    ahoge: [422, 121], shoulderL: [310, 342], shoulderR: [525, 342], bagAnchor: [548, 524]
+  };
+
+  // Restored R2 delicate oval-V front & 3/4 contours + seamless v3.0 profile contour
+  const FACE_FRONT = [
+    [417.5,134],[447,140],[467.5,162],[471,192],[468.5,215],[465,235.5],
+    [459.5,252],[448,265],[433,274.5],[417.5,280],[402,274.5],[387,265],
+    [375.5,252],[370,235.5],[366.5,215],[364,192],[367.5,162],[388,140]
+  ];
+  const FACE_3Q_L = [
+    [420.5,134],[452,140],[472.5,163],[477,194],[475.5,217.5],[471,238.5],
+    [462.5,254],[446.5,267],[424.5,275.5],[404.5,279.8],[389.5,273.5],[379.5,263.5],
+    [372.5,249.5],[367.5,234.5],[369.5,213.5],[369,190.5],[374,161],[394,140]
+  ];
+  const FACE_3Q_R = [FACE_3Q_L[0], ...FACE_3Q_L.slice(1).reverse().map(([x,y]) => [835 - x, y])];
+  const FACE_PROF_L = [
+    [424,134],[458,142],[478,168],[482,202],[476,234],[463,255],
+    [444,265],[422,271.5],[403,275.5],[389,274.5],[381,265.5],[381.2,258.5],
+    [378,252],[377.5,243.5],[369.5,235.5],[377.5,223],[377,203],[381.5,174],[397.5,146]
+  ];
+  const FACE_PROF_R = [FACE_PROF_L[0], ...FACE_PROF_L.slice(1).reverse().map(([x,y]) => [835 - x, y])];
+
+  function catmullResample(pts, totalSamples = 96) {
+    const n = pts.length;
+    const raw = [];
+    const perSeg = 14;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i];
+      const p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      for (let s = 0; s < perSeg; s++) {
+        const t = s / perSeg, t2 = t * t, t3 = t2 * t;
+        raw.push([
+          0.5 * ((2*p1[0]) + (-p0[0]+p2[0])*t + (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2 + (-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+          0.5 * ((2*p1[1]) + (-p0[1]+p2[1])*t + (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2 + (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)
+        ]);
+      }
+    }
+    const out = [];
+    for (let k = 0; k < totalSamples; k++) {
+      const f = (k / totalSamples) * raw.length;
+      const i0 = Math.floor(f) % raw.length, i1 = (i0 + 1) % raw.length, fr = f - Math.floor(f);
+      out.push([raw[i0][0]*(1-fr)+raw[i1][0]*fr, raw[i0][1]*(1-fr)+raw[i1][1]*fr]);
+    }
+    return out;
+  }
+
+  const POLY_FRONT = catmullResample(FACE_FRONT);
+  const POLY_3Q_L  = catmullResample(FACE_3Q_L);
+  const POLY_3Q_R  = catmullResample(FACE_3Q_R);
+  const POLY_PR_L  = catmullResample(FACE_PROF_L);
+  const POLY_PR_R  = catmullResample(FACE_PROF_R);
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function smoothstep(e0, e1, x) { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+  function yawRadFromDeg(d) { return (d * Math.PI) / 180; }
+
+  // Combined Yaw + Pitch 3D contour morph (zero flat-card feel on diagonals!)
+  function getFaceContour(yawDeg, pitchDeg) {
+    let a = POLY_FRONT, b = POLY_FRONT, t = 0;
+    if (yawDeg < 0) {
+      if (yawDeg >= -40) { a = POLY_FRONT; b = POLY_3Q_L; t = (-yawDeg) / 40; }
+      else { a = POLY_3Q_L; b = POLY_PR_L; t = Math.min(1, (-yawDeg - 40) / 50); }
+    } else {
+      if (yawDeg <= 40) { a = POLY_FRONT; b = POLY_3Q_R; t = yawDeg / 40; }
+      else { a = POLY_3Q_R; b = POLY_PR_R; t = Math.min(1, (yawDeg - 40) / 50); }
+    }
+    const pN = pitchDeg / 25; // +1 UP, -1 DOWN
+    const absY = Math.abs(yawDeg);
+    const profDamp = 1 - smoothstep(55, 90, absY) * 0.45;
+    const poly = new Array(a.length);
+    for (let i = 0; i < a.length; i++) {
+      let x = a[i][0] * (1 - t) + b[i][0] * t;
+      let y = a[i][1] * (1 - t) + b[i][1] * t;
+      const lowerW = smoothstep(225, 281, y);
+      const jawBand = Math.exp(-Math.pow((y - 260) / 18, 2));
+      const upperW = smoothstep(200, 134, y);
+      const sideSign = x >= 417.5 ? 1 : -1;
+      if (pN > 0) {
+        // Looking UP: lift chin dramatically, broaden jaw angle smoothly to show underside plane!
+        y -= pN * lowerW * 10.5 * profDamp;
+        y += pN * upperW * 2.5;
+        x += sideSign * pN * jawBand * 4.2 * profDamp;
+      } else {
+        // Looking DOWN: lower & sharpen chin subtly into cute V, expand crown forward!
+        const dn = -pN;
+        y += dn * lowerW * 4.8 * profDamp;
+        y -= dn * upperW * 3.0;
+        x -= sideSign * dn * jawBand * 3.6 * profDamp;
+      }
+      poly[i] = [x, y];
+    }
+    return poly;
+  }
+
+  // True 3D spherical rotation helper for eyes/nose/mouth/ears/clip landmarks
+  function projectHead3D(x0, y0, z0, yawDeg, pitchDeg) {
+    const cx = PIVOTS.sphere[0], cy = PIVOTS.sphere[1];
+    const yr = yawRadFromDeg(yawDeg * 0.62);
+    const pr = yawRadFromDeg(pitchDeg * 0.72);
+    const dx = x0 - cx, dy = y0 - cy, dz = z0;
+    // Rotate X (pitch: positive = look UP -> front moves UP = -y)
+    const y1 = dy * Math.cos(pr) - dz * Math.sin(pr);
+    const z1 = dy * Math.sin(pr) + dz * Math.cos(pr);
+    // Rotate Y (yaw: positive = turn RIGHT -> front moves RIGHT = +x)
+    const x2 = dx * Math.cos(yr) + z1 * Math.sin(yr);
+    const z2 = -dx * Math.sin(yr) + z1 * Math.cos(yr);
+    // Normalize perspective by rest depth z0 so at (yaw=0, pitch=0) output === exact (x0, y0) with ZERO radial explosion!
+    const f = (310 - z0) / (310 - z2);
+    return { x: cx + x2 * f, y: cy + y1 * f, z: z2, scale: f };
+  }
+
+  const EXPRESSIONS = {
+    neutral:   { eyeL: 1.0,  eyeR: 1.0,  browLY: 0,    browRY: 0,    browAng: 0,     mouth: "Closed", blush: 0.0 },
+    happy:     { eyeL: 0.0,  eyeR: 0.0,  browLY: -4.0, browRY: -4.0, browAng: -0.06, mouth: "Happy",  blush: 0.58 },
+    sad:       { eyeL: 0.85, eyeR: 0.85, browLY: -3.2, browRY: -3.2, browAng: -0.24, mouth: "Sad",    blush: 0.22 },
+    angry:     { eyeL: 0.86, eyeR: 0.86, browLY: 4.0,  browRY: 4.0,  browAng: 0.26,  mouth: "Sad",    blush: 0.14 },
+    surprised: { eyeL: 1.18, eyeR: 1.18, browLY: -6.8, browRY: -6.8, browAng: 0.0,   mouth: "O",      blush: 0.0 },
+    wink:      { eyeL: 1.0,  eyeR: 0.0,  browLY: -1.8, browRY: 2.0,  browAng: 0.0,   mouth: "Happy",  blush: 0.40 },
+    sleepy:    { eyeL: 0.42, eyeR: 0.42, browLY: 2.2,  browRY: 2.2,  browAng: -0.08, mouth: "Closed", blush: 0.10 }
+  };
+
+  // BAG REMOVED BY DEFAULT in final character!
+  const state = {
+    yaw: 0, pitch: 0, roll: 0,
+    bodyZ: 0, bodyY: 0,
+    eyeL: 1, eyeR: 1, gazeX: 0, gazeY: 0,
+    browLY: 0, browRY: 0, browAng: 0,
+    blush: 0, mouth: "Closed", expr: "neutral",
+    bag: false, auto: true, physics: true,
+    zoom: "full", pivots: false, mesh: false, mouseTrack: false, lightBg: false
+  };
+
+  const phy = {
+    hairBack: { x: 0, vx: 0 }, hairSide: { x: 0, vx: 0 }, hairFront: { x: 0, vx: 0 },
+    ahoge: { a: 0, va: 0 }, bag: { a: 0, va: 0 }, cord: { x: 0, vx: 0 },
+    prevYaw: 0, prevRoll: 0, yawVel: 0, rollVel: 0
+  };
+
+  const imgs = {};
+  let loadedCount = 0;
+  window.__OHTO_READY__ = false;
+
+  const canvas = document.getElementById("rigCanvas");
+  const ctx = canvas.getContext("2d");
+  const qaStatic = new URLSearchParams(window.location.search).get("qaStatic") === "1";
+  if (qaStatic) document.documentElement.classList.add("qa-static");
+
+  function loadAll() {
+    let promises = LAYER_NAMES.map(name => new Promise(resolve => {
+      const im = new Image();
+      im.onload = () => {
+        const done = () => {
+          loadedCount++;
+          document.getElementById("hudStatus").textContent = `${loadedCount}/${LAYER_NAMES.length} assets`;
+          resolve();
+        };
+        if (im.decode) im.decode().then(done).catch(done);
+        else done();
+      };
+      im.onerror = () => {
+        loadedCount++;
+        document.getElementById("hudStatus").textContent = `Missing: ${name}`;
+        resolve();
+      };
+      im.src = LAYER_BASE + name + ".png";
+      imgs[name] = im;
+    }));
+    Promise.all(promises).then(() => {
+      window.__OHTO_READY__ = true;
+      document.getElementById("hudStatus").textContent = `${LAYER_NAMES.length} assets ready · 9-Dir + Ears Active`;
+      renderFrame(performance.now());
+      if (qaStatic) requestAnimationFrame(() => renderFrame(performance.now()));
+    });
+  }
+
+  function stepSpring(s, target, k, d, dt) {
+    s.vx = (s.vx + (target - s.x) * k * dt) * Math.pow(d, dt * 60);
+    s.x += s.vx * dt;
+  }
+  function stepAngularSpring(s, target, k, d, dt) {
+    s.va = (s.va + (target - s.a) * k * dt) * Math.pow(d, dt * 60);
+    s.a += s.va * dt;
+  }
+
+  function drawPart(name, opts = {}) {
+    const im = imgs[name];
+    if (!im || !im.complete || im.naturalWidth === 0) return;
+    const { tx = 0, ty = 0, rot = 0, sx = 1, sy = 1, px = PIVOTS.head[0], py = PIVOTS.head[1], alpha = 1 } = opts;
+    if (alpha <= 0.005) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(px + tx, py + ty);
+    if (rot) ctx.rotate(rot);
+    if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+    ctx.translate(-px, -py);
+    ctx.drawImage(im, 0, 0, CW, CH);
+    ctx.restore();
+  }
+
+  // Curved cylindrical warp for eyes/brows/mouth; bypasses strip-slicing when flat (yaw/pitch ≈ 0) for razor-sharp small-scale fidelity!
+  function drawCylindricalPart(im, cx, cy, halfW, yawDeg, opts = {}) {
+    if (!im || !im.complete || im.naturalWidth === 0) return;
+    const {
+      tx = 0, ty = 0, sy = 1, rot = 0, alpha = 1,
+      minY = 0, maxY = CH, strips = 16, curveRadius = 60,
+      pitchCurve = 0, extraScaleX = 1
+    } = opts;
+    if (alpha <= 0.005) return;
+
+    const isFlat = Math.abs(yawDeg) < 0.5 && Math.abs(pitchCurve) < 0.05 && Math.abs(extraScaleX - 1) < 0.01;
+    if (isFlat) {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(cx + tx, cy + ty);
+      if (rot) ctx.rotate(rot);
+      if (sy !== 1) ctx.scale(1, sy);
+      ctx.translate(-cx, -cy);
+      ctx.drawImage(im, 0, 0, CW, CH);
+      ctx.restore();
+      return;
+    }
+
+    const yawRad = yawRadFromDeg(yawDeg);
+    const xStart = Math.max(0, Math.floor(cx - halfW));
+    const xEnd = Math.min(CW, Math.ceil(cx + halfW));
+    const totalW = xEnd - xStart;
+    if (totalW <= 1) return;
+
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(cx + tx, cy + ty);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(1, sy);
+    ctx.translate(-cx, -cy);
+
+    const sw = totalW / strips;
+    for (let i = 0; i < strips; i++) {
+      const sx0 = xStart + i * sw;
+      const u0 = (sx0 - cx) / curveRadius;
+      const u1 = (sx0 + sw - cx) / curveRadius;
+      const t0 = u0 + yawRad * 0.42;
+      const t1 = u1 + yawRad * 0.42;
+      const dx0 = (curveRadius * Math.sin(t0) - curveRadius * Math.sin(yawRad * 0.42)) * extraScaleX;
+      const dx1 = (curveRadius * Math.sin(t1) - curveRadius * Math.sin(yawRad * 0.42)) * extraScaleX;
+      const dw = Math.max(0.35, dx1 - dx0);
+      const midU = (u0 + u1) * 0.5;
+      const yCurve = (midU * midU) * pitchCurve;
+      ctx.drawImage(im, sx0, minY, sw, maxY - minY, cx + dx0 - 0.25, minY + yCurve, dw + 0.5, maxY - minY);
+    }
+    ctx.restore();
+  }
+
+  // Curved 2D strip mesh warp for hair; bypasses strip-slicing when flat (yaw/pitch ≈ 0) to eliminate shimmer at full-body scale!
+  function drawHairArcWarp(name, box, yawDeg, pitchDeg, opts = {}) {
+    const im = imgs[name];
+    if (!im || !im.complete || im.naturalWidth === 0) return;
+    const { alpha = 1, tx = 0, ty = 0, sx = 1, sy = 1, arcY = 0, yawCompress = 0, strips = 18 } = opts;
+    if (alpha <= 0.005) return;
+    if (Math.abs(yawDeg) < 0.5 && Math.abs(pitchDeg) < 0.5 && sx === 1 && sy === 1) {
+      drawPart(name, { tx, ty, alpha });
+      return;
+    }
+    const [x0, y0, x1, y1] = box;
+    const w = x1 - x0, h = y1 - y0;
+    const cx = (x0 + x1) * 0.5;
+    const sw = w / strips;
+    const pN = pitchDeg / 25;
+    const yN = yawDeg / 45;
+
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    for (let i = 0; i < strips; i++) {
+      const lx = x0 + i * sw;
+      const u = ((lx + sw * 0.5) - 417.5) / 86.0; // -1..+1 across head width
+      const dome = Math.max(0, 1 - u * u);
+      const dyStrip = ty - pN * dome * arcY;
+      // Subtle asymmetric compression across yaw turn
+      const dxFactor = 1 + yawCompress * u * yN;
+      const dxl = cx + ((lx - cx) * sx) + tx + (u * yawCompress * yN * 5.0);
+      const dw = sw * sx * dxFactor;
+      ctx.drawImage(im, lx, y0, sw, h, dxl - 0.35, y0 + dyStrip, Math.max(0.4, dw + 0.7), h * sy);
+    }
+    ctx.restore();
+  }
+
+  function tracePolyPath(poly) {
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+    ctx.closePath();
+  }
+
+  function drawMorphedFace(poly, yawDeg, pitchDeg) {
+    const absY = Math.abs(yawDeg);
+    const pN = pitchDeg / 25;
+
+    ctx.save();
+    tracePolyPath(poly);
+    ctx.fillStyle = "#FEE0CA";
+    ctx.fill();
+
+    // Soft cel shading clipped strictly inside face silhouette
+    ctx.save();
+    ctx.clip();
+    const gTop = ctx.createLinearGradient(417.5, 134, 417.5, 196 - pN * 9);
+    gTop.addColorStop(0, "rgba(232,184,162,0.40)");
+    gTop.addColorStop(1, "rgba(232,184,162,0)");
+    ctx.fillStyle = gTop;
+    ctx.fillRect(340, 125, 165, 84);
+
+    // Subtle underside jaw warmth when pitching UP or in profile
+    if (pN > 0.14 || absY > 58) {
+      const chinAlpha = clamp(Math.max(0, (pN - 0.14) * 0.22) + smoothstep(58, 90, absY) * 0.13, 0, 0.24);
+      const cy = 275 - pN * 7.5;
+      const gChin = ctx.createLinearGradient(417.5, cy - 10, 417.5, cy + 12);
+      gChin.addColorStop(0, "rgba(226,178,156,0)");
+      gChin.addColorStop(1, `rgba(222,170,146,${chinAlpha.toFixed(3)})`);
+      ctx.fillStyle = gChin;
+      ctx.fillRect(350, cy - 12, 140, 28);
+    }
+
+    // Very soft far-cheek ambient depth shadow only on deeper 3/4 turns (eliminates yaw ±20° cheek smudge!)
+    if (absY > 24 && absY < 74) {
+      const shadeA = smoothstep(24, 50, absY) * (1 - smoothstep(60, 74, absY)) * 0.075;
+      const fx = yawDeg < 0 ? 364 : 471;
+      const gf = ctx.createRadialGradient(fx, 224, 4, fx, 224, 54);
+      gf.addColorStop(0, `rgba(232,188,166,${shadeA.toFixed(3)})`);
+      gf.addColorStop(1, "rgba(232,188,166,0)");
+      ctx.fillStyle = gf;
+      ctx.fillRect(350, 168, 140, 110);
+    }
+    ctx.restore();
+
+    // Crisp warm-brown anime contour strictly along exposed cheek/jaw/chin/profile edge
+    const iStart = yawDeg > 55 ? 6 : (yawDeg < -55 ? 21 : 15);
+    const iEnd   = yawDeg > 55 ? 72 : (yawDeg < -55 ? 89 : 81);
+    ctx.beginPath();
+    ctx.moveTo(poly[iStart][0], poly[iStart][1]);
+    for (let i = iStart + 1; i <= iEnd; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+    ctx.strokeStyle = "#362218";
+    ctx.lineWidth = 1.48;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Subtle profile lip dimple (crossfades cleanly from foreshortened front mouth synced at 56°..66°!)
+    if (absY > 56) {
+      const pmAlpha = smoothstep(56, 66, absY);
+      const dir = yawDeg < 0 ? -1 : 1;
+      const mx = yawDeg < 0 ? 381.2 + (1 - smoothstep(56, 90, absY)) * 4.5 : 453.8 - (1 - smoothstep(56, 90, absY)) * 4.5;
+      ctx.strokeStyle = `rgba(116,70,56,${(pmAlpha * 0.88).toFixed(3)})`;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(mx, 258.5 - pN * 7.5);
+      ctx.lineTo(mx - dir * 5.0, 258.0 - pN * 7.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCurvedEye(side, openVal, gX, gY, yawDeg, pitchDeg, facePoly) {
+    const isL = side === "L"; // viewer LEFT = AMBER (character right)
+    const prefix = isL ? "Head_Eye_Left" : "Head_Eye_Right";
+    const ep = isL ? PIVOTS.eyeL : PIVOTS.eyeR;
+    const open = clamp(openVal, 0, 1.25);
+    const absY = Math.abs(yawDeg);
+    const pN = pitchDeg / 25;
+    const isFar = (yawDeg < 0 && isL) || (yawDeg > 0 && !isL);
+
+    // 3D spherical orbit position!
+    const zEye = 44.0;
+    const p3 = projectHead3D(ep[0], ep[1], zEye, yawDeg * 0.82, pitchDeg);
+    const shiftX = (p3.x - ep[0]) + (isFar ? (yawDeg < 0 ? 7.0 : -7.0) * smoothstep(10, 42, absY) : 0);
+    // Curved pitch arc: eyes sit slightly higher near center when looking UP, lower when looking DOWN!
+    const shiftY = (p3.y - ep[1]) - pN * 3.8 + (isFar ? -absY / 90 * 0.8 : absY / 90 * 0.5);
+
+    const theta0 = isL ? -0.49 : 0.49;
+    const theta = theta0 + yawRadFromDeg(yawDeg) * 0.46;
+    let perspX = clamp(Math.max(0.24, Math.cos(theta)) / Math.cos(theta0), 0.28, 1.05);
+    if (isFar) perspX = clamp(perspX * (1 - smoothstep(10, 50, absY) * 0.30), 0.26, 1.0);
+    if (!isFar && absY > 45) {
+      // Gently narrow near eye as it approaches profile eye (prevents giant bug-eye at ±65°!)
+      perspX = clamp(perspX * (1 - smoothstep(45, 76, absY) * 0.34), 0.54, 1.05);
+    }
+
+    // Far eye tucks cleanly behind nose bridge between 48°..58°
+    const farVis = isFar ? (1 - smoothstep(48, 58, absY)) : 1.0;
+    // Crisp near-eye handoff synced with solid profile hair transition (56°..62° -> ZERO ghosting at ±65°!)
+    const profCross = (!isFar) ? smoothstep(56, 62, absY) : 0.0;
+    const frontAlpha = farVis * (1 - profCross);
+
+    // Subtle anatomical pitch lid weighting (slightly rounder Up, gently weighted Down!)
+    const pitchLid = pN > 0 ? (1 + pN * 0.05) : (1 + pN * 0.11);
+    const openScaleY = open <= 0.14 ? 0.01 : Math.min(1.16, open * pitchLid);
+    const eyeSy = 1 - Math.abs(pN) * 0.05;
+    const pitchArc = pN > 0 ? -pN * 3.8 : -pN * 3.2; // convex UP, concave DOWN!
+
+    if (frontAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = frontAlpha;
+      if (isFar || absY > 26) {
+        tracePolyPath(facePoly);
+        ctx.clip();
+      }
+      if (open > 0.14) {
+        const isRestNeutral = absY < 0.5 && Math.abs(pitchDeg) < 0.5 && Math.abs(open - 1) < 0.01 && Math.abs(gX) < 0.005 && Math.abs(gY) < 0.005;
+        if (isRestNeutral) {
+          // Razor-sharp un-clipped composite draw at rest across Close-Up, Upper-Body & Full-Body!
+          if (imgs[prefix + "_Sclera"]) ctx.drawImage(imgs[prefix + "_Sclera"], 0, 0, CW, CH);
+          if (imgs[prefix + "_Iris"]) ctx.drawImage(imgs[prefix + "_Iris"], 0, 0, CW, CH);
+          if (imgs[prefix + "_Highlight"]) ctx.drawImage(imgs[prefix + "_Highlight"], 0, 0, CW, CH);
+        } else {
+          ctx.save();
+          ctx.translate(ep[0] + shiftX, ep[1] + shiftY);
+          ctx.scale(perspX, openScaleY * eyeSy);
+          // Tightly matched R2 sclera clip ellipse (prevents white halo peeking past lashes at small scale!)
+          ctx.beginPath();
+          ctx.ellipse(isL ? -1.8 : 1.8, 0.5, 20.2, 14.0, isL ? 0.04 : -0.04, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.translate(-ep[0], -ep[1]);
+
+          if (imgs[prefix + "_Sclera"]) ctx.drawImage(imgs[prefix + "_Sclera"], 0, 0, CW, CH);
+          const ix = gX * 4.2 + (yawDeg / 45) * 1.4;
+          const iy = gY * 3.2 - pN * 1.8;
+          ctx.save();
+          ctx.translate(ix, iy);
+          if (imgs[prefix + "_Iris"]) ctx.drawImage(imgs[prefix + "_Iris"], 0, 0, CW, CH);
+          ctx.translate(ix * 0.15, iy * 0.15);
+          if (imgs[prefix + "_Highlight"]) ctx.drawImage(imgs[prefix + "_Highlight"], 0, 0, CW, CH);
+          ctx.restore();
+          ctx.restore();
+        }
+
+        // ZERO-LEAK eyelashes (un-sliced at yaw/pitch ≈ 0, convex/concave pitch warp when turned!)
+        drawCylindricalPart(imgs[prefix + "_Lashes"], ep[0], ep[1], 30, yawDeg * (isFar ? 0.92 : 0.56), {
+          tx: shiftX, ty: shiftY, sy: Math.max(0.32, openScaleY) * eyeSy,
+          minY: 184, maxY: 229, strips: 14, curveRadius: 56,
+          pitchCurve: pitchArc, extraScaleX: perspX
+        });
+      } else {
+        drawCylindricalPart(imgs[prefix + "_Closed"], ep[0], ep[1] + 2, 26, yawDeg * 0.72, {
+          tx: shiftX, ty: shiftY, sy: eyeSy,
+          minY: 200, maxY: 222, strips: 12, curveRadius: 56,
+          pitchCurve: pitchArc * 0.5, extraScaleX: perspX * 1.02
+        });
+      }
+
+      // Eyebrow tracks curved forehead above socket (slightly tilted subtly on diagonals!)
+      const browY = (isL ? state.browLY : state.browRY) - pN * 2.6;
+      const diagTilt = (yawDeg / 60) * pN * (isL ? 0.06 : -0.06);
+      const bAng = (isL ? 1 : -1) * state.browAng + diagTilt;
+      drawCylindricalPart(imgs[isL ? "Head_Eyebrow_Left" : "Head_Eyebrow_Right"], ep[0], ep[1] - 24, 29, yawDeg * 0.65, {
+        tx: shiftX * 0.95, ty: shiftY * 0.92 + browY - (open > 1.08 ? 2.2 : 0),
+        rot: bAng, minY: 175, maxY: 200, strips: 12, curveRadius: 62,
+        pitchCurve: pitchArc * 0.75, extraScaleX: perspX
+      });
+      ctx.restore();
+    }
+
+    // Recessed Side-Profile Eye Keyform (STRICT Ref 00: Left Profile = BLUE, Right Profile = AMBER!)
+    if (profCross > 0.01) {
+      const pName = yawDeg < 0 ? "keyforms/Head_Eye_Profile_Left_Blue" : "keyforms/Head_Eye_Profile_Right_Amber";
+      const pAx = yawDeg < 0 ? 394 : 441;
+      const pSy = open <= 0.14 ? 0.14 : Math.min(1.06, open * pitchLid);
+      ctx.save();
+      ctx.globalAlpha = profCross;
+      drawPart(pName, {
+        px: pAx, py: 214,
+        tx: (yawDeg < 0 ? -3.5 : 3.5) * smoothstep(64, 90, absY),
+        ty: -pN * 9.5,
+        sx: 0.96, sy: pSy * eyeSy * 0.96
+      });
+      ctx.restore();
+    }
+  }
+
+  function drawPivotMarker(x, y, label, color, align = "right", oy = 0) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "bold 12px Segoe UI, sans-serif";
+    const tw = ctx.measureText(label).width;
+    const lx = align === "left" ? (x - 10 - tw - 8) : (x + 10);
+    const ly = y - 9 + oy;
+    if (oy !== 0) {
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x + (align === "left" ? -5 : 5), y);
+      ctx.lineTo(align === "left" ? lx + tw + 8 : lx, ly + 8.5);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(12,16,30,0.90)";
+    ctx.fillRect(lx, ly, tw + 8, 17);
+    ctx.fillStyle = color;
+    ctx.fillText(label, lx + 4, ly + 13);
+    ctx.restore();
+  }
+
+  function drawDeformMeshOverlay(poly) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(76, 198, 255, 0.72)";
+    ctx.lineWidth = 1.4;
+    tracePolyPath(poly);
+    ctx.stroke();
+    const pMid = projectHead3D(417.5, 208, 56, state.yaw * 0.85, state.pitch);
+    const pTop = projectHead3D(417.5, 146, 22, state.yaw * 0.85, state.pitch);
+    const pBot = projectHead3D(417.5, 276, 20, state.yaw * 0.85, state.pitch);
+    const pEL  = projectHead3D(364, 210, 0, state.yaw * 0.85, state.pitch);
+    const pER  = projectHead3D(471, 210, 0, state.yaw * 0.85, state.pitch);
+    ctx.strokeStyle = "rgba(245, 201, 34, 0.72)";
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y);
+    ctx.quadraticCurveTo(pMid.x, pMid.y, pBot.x, pBot.y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(pEL.x, pEL.y);
+    ctx.quadraticCurveTo(pMid.x, pMid.y, pER.x, pER.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  let tPrev = performance.now(), tSim = 0, nextBlink = 2.8, blinkProg = -1;
+
+  function updateHUD() {
+    const ry = Math.round(state.yaw) || 0;
+    const rp = Math.round(state.pitch) || 0;
+    const rr = Math.round(state.roll) || 0;
+    document.getElementById("yawVal").textContent = `${ry}°`;
+    document.getElementById("pitchVal").textContent = `${rp}°`;
+    document.getElementById("rollVal").textContent = `${rr}°`;
+    document.getElementById("eyeLVal").textContent = state.eyeL.toFixed(2);
+    document.getElementById("eyeRVal").textContent = state.eyeR.toFixed(2);
+    document.getElementById("gazeXVal").textContent = state.gazeX.toFixed(2);
+    document.getElementById("gazeYVal").textContent = state.gazeY.toFixed(2);
+    document.getElementById("bodyZVal").textContent = `${Math.round(state.bodyZ) || 0}°`;
+    document.getElementById("bodyYVal").textContent = `${Math.round(state.bodyY) || 0}°`;
+    document.getElementById("hudReadout").innerHTML =
+      `Yaw: <strong>${ry}°</strong> · Pitch: <strong>${rp}°</strong> · Roll: <strong>${rr}°</strong> · ` +
+      `Expr: <strong>${state.expr}</strong> · Mouth: <strong>${state.mouth}</strong>` +
+      (state.bag ? ` · <strong>Legacy Bag ON</strong>` : ``);
+  }
+
+  function renderFrame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - tPrev) / 1000));
+    tPrev = now;
+    tSim += dt;
+
+    const breath = state.auto ? Math.sin(tSim * 1.85) * 0.5 + 0.5 : 0;
+    let blinkMul = 1.0;
+    const liveCamActive = window.__OHTO_CAM_ACTIVE__ === true && window.__OHTO_FACE_DETECTED__ === true;
+    if (window.__OHTO_STEP_TRACKING__) {
+      window.__OHTO_STEP_TRACKING__(dt);
+    }
+    if (!liveCamActive && state.auto && state.expr !== "happy" && state.expr !== "sleepy") {
+      if (tSim >= nextBlink && blinkProg < 0) { blinkProg = 0; nextBlink = tSim + 3.2 + Math.random() * 2.4; }
+      if (blinkProg >= 0) {
+        blinkProg += dt / 0.16;
+        if (blinkProg <= 1) blinkMul = 1 - Math.sin(blinkProg * Math.PI);
+        else blinkProg = -1;
+      }
+    }
+
+    const yawDeg = clamp(state.yaw, -45, 45);
+    const pitchDeg = state.pitch;
+    const yawN = yawDeg / 90;       // -1..1
+    const absY = Math.abs(yawDeg);
+    const pN = pitchDeg / 25;       // -1..1 (+1 UP, -1 DOWN)
+    const rollRad = yawRadFromDeg(state.roll);
+    const bodyRollRad = yawRadFromDeg(state.bodyZ + (state.auto ? Math.sin(tSim * 0.9) * 0.55 : 0));
+    const bodyShiftX = clamp(yawN * 6.5, -5.5, 5.5);
+    const bodyShiftY = -breath * 3.8 + state.bodyY * 0.8;
+
+    if (state.physics) {
+      // Velocity-driven secondary motion: reacts dynamically during turns & settles cleanly to 0 when head stops!
+      const rawYawVel = (yawDeg - phy.prevYaw) / dt;
+      const rawRollVel = (state.roll - phy.prevRoll) / dt;
+      phy.prevYaw = yawDeg;
+      phy.prevRoll = state.roll;
+      phy.yawVel = phy.yawVel * 0.72 + clamp(rawYawVel, -240, 240) * 0.28;
+      phy.rollVel = phy.rollVel * 0.72 + clamp(rawRollVel, -180, 180) * 0.28;
+
+      const idleSway = state.auto ? Math.sin(tSim * 1.45) * 0.45 : 0;
+      const velImpulse = clamp(-phy.yawVel * 0.022, -3.2, 3.2) + clamp(-phy.rollVel * 0.018, -1.8, 1.8);
+
+      stepSpring(phy.hairBack, velImpulse * 1.0 + idleSway * 0.55, 36.0, 0.78, dt);
+      stepSpring(phy.hairSide, velImpulse * 0.65 + idleSway * 0.35, 44.0, 0.78, dt);
+      stepSpring(phy.hairFront, velImpulse * 0.32 + idleSway * 0.18, 56.0, 0.76, dt);
+      stepAngularSpring(
+        phy.ahoge,
+        clamp(-phy.yawVel * 0.0009, -0.14, 0.14) + clamp(-phy.rollVel * 0.0012, -0.12, 0.12) + (state.auto ? Math.sin(tSim * 2.4) * 0.028 : 0),
+        48.0, 0.76, dt
+      );
+      stepAngularSpring(phy.bag, bodyRollRad * -0.8 - yawN * 0.08 + (state.auto ? Math.sin(tSim * 1.6) * 0.02 : 0), 22.0, 0.82, dt);
+      stepSpring(phy.cord, -bodyShiftX * 0.25 + (state.auto ? Math.sin(tSim * 2.1) * 0.5 : 0), 28.0, 0.80, dt);
+    } else {
+      phy.hairBack.x = phy.hairBack.vx = 0;
+      phy.hairSide.x = phy.hairSide.vx = 0;
+      phy.hairFront.x = phy.hairFront.vx = 0;
+      phy.cord.x = phy.cord.vx = 0;
+      phy.ahoge.a = phy.ahoge.va = 0;
+      phy.bag.a = phy.bag.va = 0;
+      phy.prevYaw = yawDeg;
+      phy.prevRoll = state.roll;
+      phy.yawVel = phy.rollVel = 0;
+    }
+
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const tw = Math.max(300, Math.floor(rect.width * dpr));
+    const th = Math.max(300, Math.floor(rect.height * dpr));
+    if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, tw, th);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    let viewScale, cxOff, cyOff;
+    if (state.zoom === "head") {
+      viewScale = Math.min(tw / 340, th / 360) * 0.94;
+      cxOff = tw / 2 - 417.5 * viewScale;
+      cyOff = th / 2 - 208 * viewScale;
+    } else if (state.zoom === "upper") {
+      viewScale = Math.min(tw / 520, th / 680) * 0.94;
+      cxOff = tw / 2 - 417.5 * viewScale;
+      cyOff = th / 2 - 385 * viewScale;
+    } else {
+      viewScale = Math.min(tw / 660, th / 1210) * 0.95;
+      cxOff = tw / 2 - 417.5 * viewScale;
+      cyOff = th / 2 - 645 * viewScale;
+    }
+
+    ctx.save();
+    ctx.translate(cxOff, cyOff);
+    ctx.scale(viewScale, viewScale);
+
+    if (state.zoom === "full") {
+      ctx.save();
+      ctx.fillStyle = state.lightBg ? "rgba(38, 56, 98, 0.14)" : "rgba(0, 0, 0, 0.34)";
+      ctx.beginPath(); ctx.ellipse(417.5, 1218, 138, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 1. Lower Body (APPROVED UNCHANGED!)
+    drawPart("Body_Shoe_Right", { px: 468, py: 1185 });
+    drawPart("Body_Shoe_Left", { px: 368, py: 1185 });
+    drawPart("Body_Leg_Right_Lower", { px: 468, py: 1110, tx: bodyShiftX * 0.15 });
+    drawPart("Body_Leg_Left_Lower", { px: 368, py: 1110, tx: bodyShiftX * 0.15 });
+    drawPart("Body_Leg_Right_Thigh", { px: 468, py: 870, tx: bodyShiftX * 0.32, ty: bodyShiftY * 0.25 });
+    drawPart("Body_Leg_Left_Thigh", { px: 368, py: 870, tx: bodyShiftX * 0.32, ty: bodyShiftY * 0.25 });
+    drawPart("Clothing_Shorts_Main", { px: 417.5, py: 675, tx: bodyShiftX * 0.4, ty: bodyShiftY * 0.35, rot: bodyRollRad * 0.25 });
+
+    // 2. Torso + Arms + Approved Bagless Sunflower Hoodie
+    ctx.save();
+    ctx.translate(PIVOTS.torso[0] + bodyShiftX * 0.55, PIVOTS.torso[1] + bodyShiftY);
+    ctx.rotate(bodyRollRad);
+    ctx.translate(-PIVOTS.torso[0], -PIVOTS.torso[1]);
+
+    const headTx = yawN * 4.5;
+    const headTy = -pN * 2.5 - breath * 1.4;
+    // Crossfade tightly around ±58°..62° so intermediate sweep (±65°) is 100% SOLID (ZERO translucent ghost hair!)
+    const profHairW = smoothstep(56, 62, absY);
+    const frontHairW = 1 - profHairW;
+    // Cohesive 3D-synced hair parallax (Front/Clip/Sides/Ahoge/Back stay overlapped with ZERO white gaps!)
+    const frontHairShiftX = Math.sin(yawRadFromDeg(yawDeg) * 0.72) * 12.2;
+    const hairBackShiftX = -Math.sin(yawRadFromDeg(yawDeg) * 0.72) * 2.2;
+    // Tight crown-anchored vertical coupling eliminates Pitch-Down split/skin gap under ahoge!
+    const hairBackShiftY = pN * 4.0;
+
+    // Rear Hair + Tight Cavity Cap
+    ctx.save();
+    ctx.translate(PIVOTS.head[0] + headTx, PIVOTS.head[1] + headTy);
+    ctx.rotate(rollRad);
+    ctx.translate(-PIVOTS.head[0], -PIVOTS.head[1]);
+    if (frontHairW > 0.01) {
+      const hbPhy = phy.hairBack.x;
+      drawHairArcWarp("Head_Hair_Back_Main", [312, 110, 522, 295], yawDeg, pitchDeg, {
+        tx: hairBackShiftX + hbPhy, ty: hairBackShiftY * 0.72, arcY: -1.8, yawCompress: 0.03, alpha: frontHairW
+      });
+      // Unified physics gain (NO double-gain on Back_Left/Right!)
+      drawPart("Head_Hair_Back_Left", { tx: hairBackShiftX * 1.04 + hbPhy, ty: hairBackShiftY * 0.72, alpha: frontHairW });
+      drawPart("Head_Hair_Back_Right", { tx: hairBackShiftX * 1.04 + hbPhy, ty: hairBackShiftY * 0.72, alpha: frontHairW });
+      drawPart("Head_Hair_Back_Inner_Shadow", { tx: hairBackShiftX * 0.85 + hbPhy * 0.75, ty: hairBackShiftY * 0.42, alpha: frontHairW });
+      // Tight hidden skull cap ONLY when front hair is active (closes crown/side seam on Pitch Down & ±45° turns!)
+      drawPart("keyforms/Head_Hair_Inner_Cap_Hidden", {
+        px: 417.5, py: 202, tx: frontHairShiftX * 0.22 + hbPhy * 0.4, ty: pN * 1.0,
+        sx: 0.96 + Math.min(absY, 45) / 45 * 0.08, sy: 0.99 + Math.min(absY, 45) / 45 * 0.01, alpha: frontHairW * 0.99
+      });
+    }
+    if (profHairW > 0.01) {
+      const pBackName = yawDeg < 0 ? "keyforms/Head_Hair_Profile_Left_Back" : "keyforms/Head_Hair_Profile_Right_Back";
+      drawPart(pBackName, {
+        px: 417.5, py: 208,
+        tx: (yawDeg < 0 ? 1 : -1) * (1 - profHairW) * 8 + phy.hairBack.x * 0.5,
+        ty: pN * 6.0,
+        rot: yawRadFromDeg(-pN * (yawDeg < 0 ? -5.0 : 5.0)),
+        alpha: profHairW
+      });
+    }
+    ctx.restore();
+
+    // Neck (preserved untouched; subtly tilts & extends on Pitch UP, stays centered under collar on profile!)
+    const neckTx = headTx * 0.25 + yawN * 2.5;
+    drawPart("Body_Neck_Base", {
+      px: PIVOTS.neck[0], py: PIVOTS.neck[1],
+      tx: neckTx,
+      ty: headTy * 0.15 + (pN > 0 ? -pN * 2.0 : 0),
+      sy: 1 + Math.max(0, pN) * 0.08,
+      rot: rollRad * 0.22
+    });
+
+    // Arms, Hands, Hoodie & Drawstring (preserved untouched!)
+    const armBreath = breath * 0.015;
+    drawPart("Body_Hand_Left", { px: PIVOTS.shoulderL[0], py: PIVOTS.shoulderL[1], rot: -armBreath - bodyRollRad * 0.35 });
+    drawPart("Clothing_Sleeve_Left", { px: PIVOTS.shoulderL[0], py: PIVOTS.shoulderL[1], rot: -armBreath - bodyRollRad * 0.35 });
+    drawPart("Body_Hand_Right", { px: PIVOTS.shoulderR[0], py: PIVOTS.shoulderR[1], rot: armBreath - bodyRollRad * 0.35 });
+    drawPart("Clothing_Sleeve_Right", { px: PIVOTS.shoulderR[0], py: PIVOTS.shoulderR[1], rot: armBreath - bodyRollRad * 0.35 });
+    drawPart("Clothing_Hoodie_Main", { px: PIVOTS.torso[0], py: PIVOTS.torso[1], sx: 1 + breath * 0.006, sy: 1 + breath * 0.008 });
+    drawPart("Clothing_Hoodie_Drawstring", { px: 417.5, py: 325, tx: phy.cord.x, ty: -breath * 1.2 });
+    if (state.bag) {
+      drawPart("Accessory_Bag_Body", { px: PIVOTS.bagAnchor[0], py: PIVOTS.bagAnchor[1], rot: phy.bag.a, tx: yawN * 2.5 });
+      drawPart("Accessory_Bag_Strap_Front", { px: PIVOTS.torso[0], py: PIVOTS.torso[1], tx: yawN * 1.8 });
+    }
+
+    // 3. RECONSTRUCTED 9-DIRECTION + PROFILE HEAD RIG
+    ctx.save();
+    ctx.translate(PIVOTS.head[0] + headTx, PIVOTS.head[1] + headTy);
+    ctx.rotate(rollRad);
+    ctx.translate(-PIVOTS.head[0], -PIVOTS.head[1]);
+
+    const facePoly = getFaceContour(yawDeg, pitchDeg);
+    const fhX = Math.sin(yawRadFromDeg(yawDeg) * 0.36) * 7.5 + phy.hairFront.x * 0.22;
+    const fhY = -pN * 6.0;
+    // Ears drop DOWN slightly when looking UP (+pN), rise UP when looking DOWN (-pN)! (true 3D pitch biomechanics!)
+    const earPitchY = pN * 5.2;
+
+    // 3A. BACK-Z EARS (visible at Front & gentle angles behind face contour & cheeks)
+    // Character's RIGHT ear = viewer LEFT (Head_Ear_Left); Character's LEFT ear = viewer RIGHT (Head_Ear_Right)
+    const earL_farAlpha = yawDeg > 0 ? 1 : (1 - smoothstep(12, 34, -yawDeg));
+    const earR_farAlpha = yawDeg < 0 ? 1 : (1 - smoothstep(12, 34, yawDeg));
+    const earL_frontCross = yawDeg > 0 ? (1 - smoothstep(22, 42, yawDeg)) : 1;
+    const earR_frontCross = yawDeg < 0 ? (1 - smoothstep(22, 42, -yawDeg)) : 1;
+    const earL_tx = (yawDeg > 0 ? smoothstep(0, 40, yawDeg) * 6.0 : -smoothstep(0, 34, -yawDeg) * 4.5);
+    const earR_tx = (yawDeg < 0 ? -smoothstep(0, 40, -yawDeg) * 6.0 : smoothstep(0, 34, yawDeg) * 4.5);
+
+    drawPart("Head_Ear_Left", {
+      px: PIVOTS.earL[0], py: PIVOTS.earL[1],
+      tx: earL_tx, ty: earPitchY,
+      sx: yawDeg < 0 ? 0.85 : 1.0,
+      alpha: earL_farAlpha * earL_frontCross
+    });
+    drawPart("Head_Ear_Right", {
+      px: PIVOTS.earR[0], py: PIVOTS.earR[1],
+      tx: earR_tx, ty: earPitchY,
+      sx: yawDeg > 0 ? 0.85 : 1.0,
+      alpha: earR_farAlpha * earR_frontCross
+    });
+
+    // Subtle soft cel-shaded chin cast shadow strictly under jaw on neck (NO wide blurry halo on Pitch UP!)
+    if (pN > 0.18) {
+      ctx.save();
+      const sA = smoothstep(0.18, 1.0, pN) * 0.22;
+      const sx = 417.5 + yawN * 8.0;
+      const sy = 281.0 - pN * 6.0;
+      const gs = ctx.createRadialGradient(sx, sy, 2, sx, sy, 20);
+      gs.addColorStop(0, `rgba(214,158,134,${sA.toFixed(3)})`);
+      gs.addColorStop(1, "rgba(214,158,134,0)");
+      ctx.fillStyle = gs;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 20.0, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Seamless profile neck bridge aligned precisely to Body_Neck_Base (zero horizontal cut or side protrusion!)
+    if (absY > 42) {
+      const nbA = smoothstep(42, 62, absY);
+      const dir = yawDeg < 0 ? 1 : -1; // rear nape direction (+x when facing left)
+      // Align bottom edge with Body_Neck_Base actual width x=400..436 (local to head frame: subtract headTx)
+      const nOffX = neckTx - headTx;
+      const topFrontX = 417.5 - dir * 16.5;
+      const topRearX = 417.5 + dir * 21.0;
+      const botFrontX = 417.5 - dir * 17.2 + nOffX;
+      const botRearX = 417.5 + dir * 17.8 + nOffX;
+      const botY = 300.0;
+      ctx.save();
+      ctx.globalAlpha = nbA;
+      // Soft vertical fade-out only at very bottom edge so bridge melts seamlessly into Body_Neck_Base skin tone
+      const skinFade = ctx.createLinearGradient(417.5, 250, 417.5, botY);
+      skinFade.addColorStop(0.0, "rgba(254,224,202,1)");
+      skinFade.addColorStop(0.68, "rgba(254,224,202,1)");
+      skinFade.addColorStop(1.0, "rgba(254,224,202,0)");
+      ctx.fillStyle = skinFade;
+      ctx.beginPath();
+      ctx.moveTo(topFrontX, 266.0);
+      ctx.quadraticCurveTo(topFrontX - dir * 0.5, 282.0, botFrontX, botY);
+      ctx.lineTo(botRearX, botY);
+      ctx.quadraticCurveTo(topRearX + dir * 0.5, 276.0, topRearX, 250.0);
+      ctx.closePath();
+      ctx.fill();
+      // Subtle jaw-to-neck warm cel shadow strictly under profile chin
+      const ng = ctx.createLinearGradient(417.5, 264, 417.5, 286);
+      ng.addColorStop(0, "rgba(218,164,140,0.34)");
+      ng.addColorStop(1, "rgba(218,164,140,0)");
+      ctx.fillStyle = ng;
+      ctx.fill();
+      // Clean front throat & rear nape contour lines tapering smoothly into Body_Neck_Base lines
+      const inkFade = ctx.createLinearGradient(417.5, 268, 417.5, botY);
+      inkFade.addColorStop(0.0, "rgba(54,34,24,0.92)");
+      inkFade.addColorStop(0.75, "rgba(54,34,24,0.65)");
+      inkFade.addColorStop(1.0, "rgba(54,34,24,0)");
+      ctx.strokeStyle = inkFade;
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(topFrontX + dir * 0.2, 277.0);
+      ctx.quadraticCurveTo(topFrontX - dir * 0.4, 286.0, botFrontX, botY - 2.0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(topRearX + dir * 0.4, 256.0);
+      ctx.quadraticCurveTo(topRearX + dir * 0.6, 276.0, botRearX, botY - 2.0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3B. MORPHED FACE SILHOUETTE (exact Ref 00 proportions!)
+    drawMorphedFace(facePoly, yawDeg, pitchDeg);
+
+    // 3C. NEAR-SIDE SCULPTED EAR (seated strictly at outer jaw edge on 3/4 & Diagonals; ZERO cheek overlap or wedges!)
+    // Turning LEFT (yaw < 0): NEAR ear is Character's LEFT ear on viewer RIGHT (Head_Ear_Hidden_Profile_Left)!
+    if (yawDeg < -28) {
+      const eAlpha = smoothstep(28, 42, -yawDeg);
+      const tProf = smoothstep(38, 90, -yawDeg);
+      const nearEarX = (1 - tProf) * 25.0;
+      const earScaleX = 0.68 + tProf * 0.32;
+      const earScaleY = 0.90 + tProf * 0.10;
+      drawPart("keyforms/Head_Ear_Hidden_Profile_Left", {
+        px: 444, py: 229,
+        tx: nearEarX,
+        ty: earPitchY * 0.72,
+        sx: earScaleX,
+        sy: earScaleY,
+        alpha: eAlpha
+      });
+    }
+    // Turning RIGHT (yaw > 0): NEAR ear is Character's RIGHT ear on viewer LEFT (Head_Ear_Hidden_Profile_Right)!
+    if (yawDeg > 28) {
+      const eAlpha = smoothstep(28, 42, yawDeg);
+      const tProf = smoothstep(38, 90, yawDeg);
+      const nearEarX = -(1 - tProf) * 25.0;
+      const earScaleX = 0.68 + tProf * 0.32;
+      const earScaleY = 0.90 + tProf * 0.10;
+      drawPart("keyforms/Head_Ear_Hidden_Profile_Right", {
+        px: 391, py: 229,
+        tx: nearEarX,
+        ty: earPitchY * 0.72,
+        sx: earScaleX,
+        sy: earScaleY,
+        alpha: eAlpha
+      });
+    }
+
+    // 3D. Cheek blush clipped inside face contour
+    if (state.blush > 0.01) {
+      ctx.save();
+      tracePolyPath(facePoly);
+      ctx.clip();
+      const b3 = projectHead3D(417.5, 236, 48, yawDeg * 0.75, pitchDeg);
+      drawPart("Head_Face_Blush", {
+        tx: b3.x - 417.5, ty: b3.y - 236,
+        sx: 1 - Math.abs(yawN) * 0.35,
+        alpha: state.blush * (1 - smoothstep(65, 90, absY) * 0.48)
+      });
+      ctx.restore();
+    }
+
+    // 3E. Eyes with 3D spherical projection, pitch curve, ZERO-LEAK lashes & recessed profile eyes
+    const effEyeL = state.eyeL * blinkMul;
+    const effEyeR = state.eyeR * blinkMul;
+    drawCurvedEye("L", effEyeL, state.gazeX, state.gazeY, yawDeg, pitchDeg, facePoly);
+    drawCurvedEye("R", effEyeR, state.gazeX, state.gazeY, yawDeg, pitchDeg, facePoly);
+
+    // 3F. Nose (visible through 3/4; hands off cleanly to profile button nose synced at 52°..60°!)
+    const noseVis = 1 - smoothstep(52, 60, absY);
+    if (noseVis > 0.01) {
+      const n3 = projectHead3D(PIVOTS.nose[0], PIVOTS.nose[1], 56, yawDeg * 0.82, pitchDeg);
+      drawPart("Head_Nose", {
+        px: PIVOTS.nose[0], py: PIVOTS.nose[1],
+        tx: n3.x - PIVOTS.nose[0], ty: (n3.y - PIVOTS.nose[1]) - pN * 2.5,
+        alpha: noseVis
+      });
+    }
+
+    // 3G. Mouth (100% preserved UNMODIFIED approved artwork, curved & clipped inside face contour!)
+    const mouthVis = 1 - smoothstep(52, 60, absY);
+    if (mouthVis > 0.01) {
+      const m3 = projectHead3D(PIVOTS.mouth[0], PIVOTS.mouth[1], 48, yawDeg * 0.78, pitchDeg);
+      const mPersp = Math.max(0.45, Math.cos(yawRadFromDeg(yawDeg * 0.72)));
+      ctx.save();
+      tracePolyPath(facePoly);
+      ctx.clip();
+      drawCylindricalPart(imgs["Head_Mouth_" + state.mouth], PIVOTS.mouth[0], PIVOTS.mouth[1], 24, yawDeg * 0.56, {
+        tx: m3.x - PIVOTS.mouth[0], ty: (m3.y - PIVOTS.mouth[1]) - pN * 1.6,
+        minY: 235, maxY: 282, strips: 12, curveRadius: 54,
+        pitchCurve: pN > 0 ? -pN * 2.0 : -pN * 1.8,
+        extraScaleX: mPersp, alpha: mouthVis
+      });
+      ctx.restore();
+    }
+
+    // 3H. HAIR FRONT & SIDES (3D-synced with HeadYaw so bangs/sides never lag behind face or tear open clip seam!)
+    const hfPhy = phy.hairFront.x;
+    const hsPhy = phy.hairSide.x;
+    const frontY = fhY * 0.28 + (pN < 0 ? -pN * 1.0 : 0);
+    const sideY = fhY * 0.26 + (pN > 0 ? pN * 1.2 : 0);
+    if (frontHairW > 0.01) {
+      // Near side follows slightly tighter (0.46) than far side (0.36); keeps continuous overlap with Back_Main!
+      const sideL_tx = frontHairShiftX * (yawDeg >= 0 ? 0.46 : 0.36) + hsPhy;
+      const sideR_tx = frontHairShiftX * (yawDeg <= 0 ? 0.46 : 0.36) + hsPhy;
+
+      drawHairArcWarp("Head_Hair_Side_Right", [446, 110, 522, 282], yawDeg, pitchDeg, {
+        tx: sideR_tx, ty: sideY, arcY: 2.0, alpha: frontHairW
+      });
+      drawHairArcWarp("Head_Hair_Side_Left", [316, 110, 388, 276], yawDeg, pitchDeg, {
+        tx: sideL_tx, ty: sideY, arcY: 2.0, alpha: frontHairW
+      });
+      drawHairArcWarp("Head_Hair_Front_Center", [348, 106, 489, 198], yawDeg, pitchDeg, {
+        tx: frontHairShiftX + hfPhy, ty: frontY,
+        sy: 1 - pN * 0.045, arcY: 2.2, yawCompress: 0.05, alpha: frontHairW
+      });
+    }
+    if (profHairW > 0.01) {
+      const pFrontName = yawDeg < 0 ? "keyforms/Head_Hair_Profile_Left_Front" : "keyforms/Head_Hair_Profile_Right_Front";
+      drawPart(pFrontName, {
+        px: 417.5, py: 208,
+        tx: hfPhy * 0.5,
+        ty: pN * 2.5,
+        rot: yawRadFromDeg(-pN * (yawDeg < 0 ? -5.0 : 5.0)),
+        alpha: profHairW
+      });
+    }
+
+    // 3I. Green Hollow Triangle Hair Clip — LOCKED to Front Bangs (+ subtle 3D forehead foreshortening)!
+    // Solid across full -45°..+45° 3/4 range; strict Ref 00 chirality (viewer LEFT / char RIGHT).
+    const clipVis = 1 - smoothstep(-46, -64, yawDeg);
+    if (clipVis > 0.01) {
+      const clipArcShift = (-39.5) * (Math.cos(yawRadFromDeg(yawDeg * 0.42)) - 1);
+      const clipProfileSlide = smoothstep(52, 90, yawDeg) * 20.0;
+      const clipShiftX = frontHairShiftX + clipArcShift + clipProfileSlide + hfPhy;
+      const clipPersp = clamp(Math.cos(yawRadFromDeg(yawDeg - 18) * 0.54), 0.56, 1.0);
+      drawPart("Head_Hair_Clip_Green", {
+        px: 378, py: 179,
+        tx: clipShiftX,
+        ty: frontY * 0.92 - pN * 1.8 + smoothstep(56, 90, yawDeg) * 3.0,
+        sx: clipPersp,
+        rot: yawRadFromDeg(pN * 3.0),
+        alpha: clipVis
+      });
+    }
+
+    // 3J. Ahoge root anchored cleanly to rotating crown (0.52x bangs shift) while tip stays bouncy!
+    drawPart("Head_Hair_Ahoge", {
+      px: PIVOTS.ahoge[0], py: PIVOTS.ahoge[1],
+      tx: frontHairShiftX * 0.52 + hfPhy * 0.65 + (yawDeg < -50 ? 2.5 : (yawDeg > 50 ? -2.5 : 0)),
+      ty: fhY * 0.26 + (pN > 0 ? pN * 2.8 : -pN * 0.8) + profHairW * 2.5,
+      rot: phy.ahoge.a
+    });
+
+    if (state.mesh) drawDeformMeshOverlay(facePoly);
+    if (state.pivots) {
+      drawPivotMarker(PIVOTS.head[0], PIVOTS.head[1], "Head", "#ff6884", "right", 14);
+      drawPivotMarker(PIVOTS.eyeL[0], PIVOTS.eyeL[1], "EyeL (Amber)", "#ffcb46", "left", -22);
+      drawPivotMarker(PIVOTS.eyeR[0], PIVOTS.eyeR[1], "EyeR (Blue)", "#66b2ff", "right", -22);
+      drawPivotMarker(PIVOTS.earL[0], PIVOTS.earL[1], "EarL", "#f7a8ff", "left", 16);
+      drawPivotMarker(PIVOTS.earR[0], PIVOTS.earR[1], "EarR", "#f7a8ff", "right", 16);
+      drawPivotMarker(PIVOTS.mouth[0], PIVOTS.mouth[1], "Mouth", "#ff9bb5", "left", 10);
+      drawPivotMarker(PIVOTS.ahoge[0], PIVOTS.ahoge[1], "Ahoge", "#7ae564", "right", -12);
+    }
+    ctx.restore(); // end head
+
+    if (state.pivots) {
+      drawPivotMarker(PIVOTS.neck[0], PIVOTS.neck[1], "Neck", "#99d6ff", "left", 18);
+      drawPivotMarker(PIVOTS.shoulderL[0], PIVOTS.shoulderL[1], "ShoulderL", "#7ce59d", "left", 0);
+      drawPivotMarker(PIVOTS.shoulderR[0], PIVOTS.shoulderR[1], "ShoulderR", "#7ce59d", "right", 0);
+      drawPivotMarker(PIVOTS.torso[0], PIVOTS.torso[1], "Torso", "#ffd95e", "right", 0);
+    }
+    ctx.restore(); // end torso
+
+    if (state.pivots) {
+      drawPivotMarker(PIVOTS.pelvis[0], PIVOTS.pelvis[1], "Pelvis", "#c59aff", "right", 0);
+      drawPivotMarker(PIVOTS.bodyRoot[0], PIVOTS.bodyRoot[1], "BodyRoot", "#ffffff", "right", 0);
+    }
+
+    ctx.restore(); // end camera
+    updateHUD();
+    if (!qaStatic) requestAnimationFrame(renderFrame);
+  }
+
+  function syncDirButtons() {
+    const btns = Array.from(document.querySelectorAll("[data-dir]"));
+    let matchedTop = false;
+    btns.forEach(b => {
+      const [by, bp] = b.dataset.dir.split(",").map(Number);
+      const exact = Math.abs(state.yaw - by) < 0.01 && Math.abs(state.pitch - bp) < 0.01;
+      // Avoid lighting duplicate buttons twice when exact angles overlap (e.g. Front & Center)
+      const isTopRow = b.closest(".cols-5") !== null;
+      if (exact && isTopRow) matchedTop = true;
+      b.classList.toggle("active", exact && (isTopRow || !matchedTop));
+    });
+  }
+
+  function bindSlider(id, key, parse = parseFloat) {
+    document.getElementById(id).addEventListener("input", e => {
+      const val = parse(e.target.value);
+      state[key] = key === "yaw" ? clamp(val, -45, 45) : val;
+      if (key === "yaw" || key === "pitch") syncDirButtons();
+    });
+  }
+  bindSlider("yaw","yaw"); bindSlider("pitch","pitch"); bindSlider("roll","roll");
+  bindSlider("eyeL","eyeL"); bindSlider("eyeR","eyeR");
+  bindSlider("gazeX","gazeX"); bindSlider("gazeY","gazeY");
+  bindSlider("bodyZ","bodyZ"); bindSlider("bodyY","bodyY");
+
+  function syncSliders() {
+    ["yaw","pitch","roll","eyeL","eyeR","gazeX","gazeY","bodyZ","bodyY"].forEach(k => {
+      document.getElementById(k).value = state[k];
+    });
+    syncDirButtons();
+  }
+
+  document.querySelectorAll("[data-dir]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [y, p] = btn.dataset.dir.split(",").map(Number);
+      state.yaw = clamp(y, -45, 45); state.pitch = p;
+      syncSliders();
+    });
+  });
+
+  function setExpr(name) {
+    const ex = EXPRESSIONS[name] || EXPRESSIONS.neutral;
+    state.expr = name;
+    state.eyeL = ex.eyeL; state.eyeR = ex.eyeR;
+    state.browLY = ex.browLY; state.browRY = ex.browRY; state.browAng = ex.browAng;
+    state.mouth = ex.mouth; state.blush = ex.blush;
+    syncSliders();
+    document.querySelectorAll("#exprButtons button[data-expr]").forEach(b => b.classList.toggle("active", b.dataset.expr === name));
+    document.querySelectorAll("#mouthButtons button[data-mouth]").forEach(b => b.classList.toggle("active", b.dataset.mouth === state.mouth));
+  }
+  document.querySelectorAll("#exprButtons button[data-expr]").forEach(btn => btn.addEventListener("click", () => setExpr(btn.dataset.expr)));
+  document.querySelectorAll("#mouthButtons button[data-mouth]").forEach(btn => btn.addEventListener("click", () => {
+    state.mouth = btn.dataset.mouth;
+    document.querySelectorAll("#mouthButtons button[data-mouth]").forEach(b => b.classList.toggle("active", b.dataset.mouth === state.mouth));
+  }));
+  document.getElementById("btnReset").addEventListener("click", () => {
+    state.yaw = state.pitch = state.roll = state.bodyZ = state.bodyY = state.gazeX = state.gazeY = 0;
+    state.bag = false; document.getElementById("bagToggle").checked = false;
+    setExpr("neutral");
+  });
+
+  document.getElementById("bagToggle").addEventListener("change", e => state.bag = e.target.checked);
+  document.getElementById("autoToggle").addEventListener("change", e => state.auto = e.target.checked);
+  document.getElementById("physicsToggle").addEventListener("change", e => state.physics = e.target.checked);
+  document.getElementById("pivotsToggle").addEventListener("change", e => state.pivots = e.target.checked);
+  document.getElementById("meshToggle").addEventListener("change", e => state.mesh = e.target.checked);
+  document.getElementById("mouseTrackToggle").addEventListener("change", e => state.mouseTrack = e.target.checked);
+  document.getElementById("lightBgToggle").addEventListener("change", e => {
+    state.lightBg = e.target.checked;
+    document.getElementById("stageWrap").classList.toggle("light-bg", state.lightBg);
+  });
+  function setZoom(mode) {
+    state.zoom = mode;
+    document.getElementById("zoomFull").classList.toggle("active", mode === "full");
+    document.getElementById("zoomUpper").classList.toggle("active", mode === "upper");
+    document.getElementById("zoomHead").classList.toggle("active", mode === "head");
+  }
+  document.getElementById("zoomFull").addEventListener("click", () => setZoom("full"));
+  document.getElementById("zoomUpper").addEventListener("click", () => setZoom("upper"));
+  document.getElementById("zoomHead").addEventListener("click", () => setZoom("head"));
+
+  window.addEventListener("mousemove", e => {
+    if (!state.mouseTrack) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    state.yaw = Math.round(clamp(nx * 45, -45, 45));
+    state.pitch = Math.round(clamp(-ny * 22, -25, 25));
+    state.gazeX = clamp(nx, -1, 1);
+    state.gazeY = clamp(ny, -1, 1);
+    syncSliders();
+  });
+
+  // URL query overrides
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.has("expr")) setExpr(qs.get("expr"));
+  if (qs.has("yaw")) state.yaw = clamp(parseFloat(qs.get("yaw")), -45, 45);
+  if (qs.has("pitch")) state.pitch = parseFloat(qs.get("pitch"));
+  if (qs.has("roll")) state.roll = parseFloat(qs.get("roll"));
+  if (qs.has("gazeX")) state.gazeX = parseFloat(qs.get("gazeX"));
+  if (qs.has("gazeY")) state.gazeY = parseFloat(qs.get("gazeY"));
+  if (qs.has("eyeL")) state.eyeL = parseFloat(qs.get("eyeL"));
+  if (qs.has("eyeR")) state.eyeR = parseFloat(qs.get("eyeR"));
+  if (qs.has("mouth")) {
+    state.mouth = qs.get("mouth");
+    document.querySelectorAll("#mouthButtons button[data-mouth]").forEach(b => b.classList.toggle("active", b.dataset.mouth === state.mouth));
+  }
+  if (qs.has("bag")) { state.bag = qs.get("bag") === "1"; document.getElementById("bagToggle").checked = state.bag; }
+  if (qs.has("auto")) { state.auto = qs.get("auto") !== "0"; document.getElementById("autoToggle").checked = state.auto; }
+  if (qs.has("physics")) { state.physics = qs.get("physics") !== "0"; document.getElementById("physicsToggle").checked = state.physics; }
+  if (qs.has("pivots")) { state.pivots = qs.get("pivots") === "1"; document.getElementById("pivotsToggle").checked = state.pivots; }
+  if (qs.has("mesh")) { state.mesh = qs.get("mesh") === "1"; document.getElementById("meshToggle").checked = state.mesh; }
+  if (qs.has("lightBg")) {
+    state.lightBg = qs.get("lightBg") === "1";
+    document.getElementById("lightBgToggle").checked = state.lightBg;
+    document.getElementById("stageWrap").classList.toggle("light-bg", state.lightBg);
+  }
+  if (qs.get("zoom") === "head") setZoom("head");
+  else if (qs.get("zoom") === "upper") setZoom("upper");
+  syncSliders();
+
+  window.__OHTO_SET_STATE__ = (cfg = {}) => {
+    if (cfg.expr) setExpr(cfg.expr);
+    if ("yaw" in cfg) state.yaw = clamp(cfg.yaw, -45, 45);
+    if ("pitch" in cfg) state.pitch = cfg.pitch;
+    if ("roll" in cfg) state.roll = cfg.roll;
+    if ("gazeX" in cfg) state.gazeX = cfg.gazeX;
+    if ("gazeY" in cfg) state.gazeY = cfg.gazeY;
+    if ("eyeL" in cfg) state.eyeL = cfg.eyeL;
+    if ("eyeR" in cfg) state.eyeR = cfg.eyeR;
+    if ("mouth" in cfg) {
+      state.mouth = cfg.mouth;
+      document.querySelectorAll("#mouthButtons button[data-mouth]").forEach(b => b.classList.toggle("active", b.dataset.mouth === state.mouth));
+    }
+    if ("bag" in cfg) { state.bag = !!cfg.bag; document.getElementById("bagToggle").checked = state.bag; }
+    if ("auto" in cfg) { state.auto = !!cfg.auto; document.getElementById("autoToggle").checked = state.auto; }
+    if ("physics" in cfg) { state.physics = !!cfg.physics; document.getElementById("physicsToggle").checked = state.physics; }
+    if ("pivots" in cfg) { state.pivots = !!cfg.pivots; document.getElementById("pivotsToggle").checked = state.pivots; }
+    if ("mesh" in cfg) { state.mesh = !!cfg.mesh; document.getElementById("meshToggle").checked = state.mesh; }
+    if ("lightBg" in cfg) {
+      state.lightBg = !!cfg.lightBg;
+      document.getElementById("lightBgToggle").checked = state.lightBg;
+      document.getElementById("stageWrap").classList.toggle("light-bg", state.lightBg);
+    }
+    if ("zoom" in cfg) setZoom(cfg.zoom);
+    syncSliders();
+    renderFrame(performance.now());
+  };
+
+  // Expose minimal state bridge for local face_tracker.js integration & deterministic QA
+  window.__OHTO_TRACKING_HOST__ = {
+    applyParams(p) {
+      if (!p) return;
+      if (Number.isFinite(p.yaw)) state.yaw = clamp(p.yaw, -45, 45);
+      if (Number.isFinite(p.pitch)) state.pitch = clamp(p.pitch, -25, 25);
+      if (Number.isFinite(p.roll)) state.roll = clamp(p.roll, -20, 20);
+      if (Number.isFinite(p.eyeL)) state.eyeL = clamp(p.eyeL, 0, 1.2);
+      if (Number.isFinite(p.eyeR)) state.eyeR = clamp(p.eyeR, 0, 1.2);
+      if (Number.isFinite(p.gazeX)) state.gazeX = clamp(p.gazeX, -1, 1);
+      if (Number.isFinite(p.gazeY)) state.gazeY = clamp(p.gazeY, -1, 1);
+      if (Number.isFinite(p.browLY)) state.browLY = p.browLY;
+      if (Number.isFinite(p.browRY)) state.browRY = p.browRY;
+      if (Number.isFinite(p.browAng)) state.browAng = p.browAng;
+      if (Number.isFinite(p.blush)) state.blush = clamp(p.blush, 0, 0.8);
+      if (typeof p.mouth === "string") {
+        state.mouth = p.mouth;
+        document.querySelectorAll("#mouthButtons button[data-mouth]").forEach(b => b.classList.toggle("active", b.dataset.mouth === state.mouth));
+      }
+      syncSliders();
+    },
+    recoverToNeutral(factor = 0.08) {
+      const k = clamp(factor, 0.01, 1);
+      state.yaw += (0 - state.yaw) * k;
+      state.pitch += (0 - state.pitch) * k;
+      state.roll += (0 - state.roll) * k;
+      state.gazeX += (0 - state.gazeX) * k;
+      state.gazeY += (0 - state.gazeY) * k;
+      state.eyeL += (1 - state.eyeL) * k;
+      state.eyeR += (1 - state.eyeR) * k;
+      state.browLY += (0 - state.browLY) * k;
+      state.browRY += (0 - state.browRY) * k;
+      state.browAng += (0 - state.browAng) * k;
+      state.blush += (0 - state.blush) * k;
+      if (Math.abs(state.yaw) < 0.05) state.yaw = 0;
+      if (Math.abs(state.pitch) < 0.05) state.pitch = 0;
+      if (Math.abs(state.roll) < 0.05) state.roll = 0;
+      state.mouth = "Closed";
+      document.querySelectorAll("#mouthButtons button[data-mouth]").forEach(b => b.classList.toggle("active", b.dataset.mouth === state.mouth));
+      syncSliders();
+    },
+    getState() { return { ...state }; },
+    renderNow() { renderFrame(performance.now()); }
+  };
+
+  loadAll();
+  if (!qaStatic) requestAnimationFrame(renderFrame);
+})();
+</script>
+<script type="module">
+import { AntiWebcamFaceTracker, classifyCameraError } from "./face_tracker.js";
+
+const videoEl = document.getElementById("webcamVideo");
+const btnStart = document.getElementById("btnStartCam");
+const btnStop = document.getElementById("btnStopCam");
+const btnCal = document.getElementById("btnCalibrateCam");
+const smoothEl = document.getElementById("camSmooth");
+const smoothVal = document.getElementById("camSmoothVal");
+const mirrorEl = document.getElementById("camMirrorToggle");
+const previewEl = document.getElementById("camPreviewToggle");
+const statusEl = document.getElementById("camStatus");
+
+const tracker = new AntiWebcamFaceTracker();
+const camCfg = () => ({
+  mirror: mirrorEl.checked,
+  smoothing: parseFloat(smoothEl.value),
+  headSensitivity: 1.0,
+  eyeSensitivity: 1.0,
+  mouthSensitivity: 1.0,
+});
+
+let lastStatusText = "";
+function setCamStatus(txt, color) {
+  if (txt === lastStatusText) return;
+  lastStatusText = txt;
+  statusEl.textContent = txt;
+  if (color) statusEl.style.color = color;
+}
+
+function updatePreviewVisibility() {
+  videoEl.style.display = (tracker.running && previewEl.checked) ? "block" : "none";
+  videoEl.style.transform = mirrorEl.checked ? "scaleX(-1)" : "none";
+}
+
+function stopCameraUI(msg = "Status: Stopped") {
+  tracker.stop();
+  window.__OHTO_CAM_ACTIVE__ = false;
+  window.__OHTO_FACE_DETECTED__ = false;
+  btnStart.disabled = false;
+  btnStop.disabled = true;
+  btnCal.disabled = true;
+  updatePreviewVisibility();
+  setCamStatus(msg, "var(--muted)");
+}
+
+btnStart.addEventListener("click", async () => {
+  btnStart.disabled = true;
+  setCamStatus("Status: Loading local MediaPipe & camera…", "var(--accent)");
+  try {
+    await tracker.start(videoEl, () => stopCameraUI("Status: Camera disconnected"));
+    window.__OHTO_CAM_ACTIVE__ = true;
+    btnStop.disabled = false;
+    btnCal.disabled = false;
+    updatePreviewVisibility();
+    setCamStatus(`Status: Active (${tracker.delegateUsed}) · Waiting for face…`, "var(--accent-green)");
+  } catch (err) {
+    window.__OHTO_CAM_ACTIVE__ = false;
+    window.__OHTO_FACE_DETECTED__ = false;
+    btnStart.disabled = false;
+    btnStop.disabled = true;
+    btnCal.disabled = true;
+    updatePreviewVisibility();
+    setCamStatus(`Error: ${classifyCameraError(err)}`, "#ff7b7b");
+  }
+});
+
+btnStop.addEventListener("click", () => stopCameraUI("Status: Stopped"));
+btnCal.addEventListener("click", () => {
+  const ok = tracker.calibrateNeutral();
+  setCamStatus(ok ? "Status: Neutral pose calibrated" : "Status: No face sample to calibrate", ok ? "var(--accent-green)" : "var(--accent)");
+});
+smoothEl.addEventListener("input", () => { smoothVal.textContent = parseFloat(smoothEl.value).toFixed(2); });
+mirrorEl.addEventListener("change", updatePreviewVisibility);
+previewEl.addEventListener("change", updatePreviewVisibility);
+
+window.__OHTO_STEP_TRACKING__ = (dt) => {
+  if (!tracker.running) return;
+  const res = tracker.step(camCfg());
+  const host = window.__OHTO_TRACKING_HOST__;
+  if (!host) return;
+  if (res.faceDetected && res.params) {
+    window.__OHTO_FACE_DETECTED__ = true;
+    host.applyParams(res.params);
+    const t = res.telemetry;
+    setCamStatus(
+      `Tracking · ${t.fps || 0} FPS · ${t.delegate || tracker.delegateUsed} · Y:${Math.round(t.yaw ?? res.params.yaw)}° P:${Math.round(t.pitch ?? res.params.pitch)}° M:${res.params.mouth}`,
+      "var(--accent-green)"
+    );
+  } else if (res.lostMs > 450) {
+    window.__OHTO_FACE_DETECTED__ = false;
+    host.recoverToNeutral(Math.min(1, dt * 4.2));
+    setCamStatus(`Status: Face lost — returning neutral (${tracker.delegateUsed})`, "var(--accent)");
+  }
+};
+
+// Expose deterministic tracker handle for automated pipeline QA (no fake webcam claim!)
+window.__OHTO_TRACKER__ = {
+  tracker,
+  applyMockFrame(rawPose, blendShapes, nowMs) {
+    const out = tracker.processSignals(rawPose, blendShapes, camCfg(), nowMs);
+    window.__OHTO_TRACKING_HOST__?.applyParams(out.params);
+    window.__OHTO_TRACKING_HOST__?.renderNow();
+    return out;
+  },
+  recoverStep(factor = 0.25) {
+    window.__OHTO_TRACKING_HOST__?.recoverToNeutral(factor);
+    window.__OHTO_TRACKING_HOST__?.renderNow();
+    return window.__OHTO_TRACKING_HOST__?.getState();
+  }
+};
+</script>
+</body>
+</html>
